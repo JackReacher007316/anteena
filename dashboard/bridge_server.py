@@ -52,6 +52,7 @@ import json
 import os
 import re
 import shutil
+from pathlib import Path
 import socket
 import subprocess
 import sys
@@ -65,9 +66,10 @@ from urllib.request import Request, urlopen
 
 DASHBOARD_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(DASHBOARD_DIR, ".."))
+USER_DATA_ROOT = os.path.abspath(os.environ.get("ANTEENA_USER_DATA_DIR", PROJECT_ROOT))
 MATLAB_DIR = os.path.join(PROJECT_ROOT, "matlab")
-DEFAULT_DATA_FILE = os.path.join(PROJECT_ROOT, "data", "user_input.json")
-DEFAULT_LOG_FILE = os.path.join(PROJECT_ROOT, "data", "bridge.log")
+DEFAULT_DATA_FILE = os.path.join(USER_DATA_ROOT, "data", "user_input.json")
+DEFAULT_LOG_FILE = os.path.join(USER_DATA_ROOT, "data", "bridge.log")
 CST_EXE = r"C:\CST\AMD64\CST DESIGN ENVIRONMENT_AMD64.exe"
 
 # Bumped when the API changes; the dashboard flags older bridges.
@@ -82,7 +84,8 @@ MAX_AI_IMAGE_BYTES = 12 * 1024 * 1024
 MAX_REAL_AI_JSON_BYTES = 17 * 1024 * 1024  # 12 MB image expanded to base64 plus JSON.
 REAL_AI_ENDPOINT = "https://api.openai.com/v1/chat/completions"
 DEFAULT_REAL_AI_MODEL = "gpt-4o-mini"
-AI_TRAINING_DIR = os.path.join(PROJECT_ROOT, "data", "antenna_images")
+AI_TRAINING_DIR = os.path.join(USER_DATA_ROOT, "data", "antenna_images")
+AI_MODEL_DIR = os.path.join(USER_DATA_ROOT, "data", "models")
 _AI_TRAIN_LOCK = threading.Lock()
 _AI_TRAIN_STATE = {"status": "idle", "message": "No training job started.", "output": ""}
 
@@ -637,17 +640,35 @@ class BridgeRequestHandler(http.server.SimpleHTTPRequestHandler):
         script = os.path.join(PROJECT_ROOT, "python", "train_antenna_image_classifier.py")
         command = [sys.executable, script, "--dataset", AI_TRAINING_DIR]
         try:
-            result = subprocess.run(command, cwd=PROJECT_ROOT, capture_output=True,
-                                   text=True, timeout=900, check=False)
-            output = (result.stdout + "\n" + result.stderr)[-12000:]
-            state = "ready" if result.returncode == 0 else "error"
-            message = "Training complete. The trained model is ready on this PC." if result.returncode == 0 else "Training failed. See the training output for details."
+            if getattr(sys, "frozen", False):
+                # Packaged desktop bridge is a PyInstaller executable, not a Python
+                # interpreter. Train in-process using the bundled training module.
+                module_dir = os.path.join(PROJECT_ROOT, "python")
+                if module_dir not in sys.path:
+                    sys.path.insert(0, module_dir)
+                from train_antenna_image_classifier import train
+                metadata = train(Path(AI_TRAINING_DIR), Path(AI_MODEL_DIR))
+                output = json.dumps({key: metadata.get(key) for key in
+                                     ("image_count", "classes", "class_counts", "test_accuracy")}, indent=2)
+                state, message = "ready", "Training complete. The trained model is ready on this PC."
+            else:
+                result = subprocess.run(command, cwd=PROJECT_ROOT, capture_output=True,
+                                       text=True, timeout=900, check=False)
+                output = (result.stdout + "\n" + result.stderr)[-12000:]
+                state = "ready" if result.returncode == 0 else "error"
+                message = "Training complete. The trained model is ready on this PC." if result.returncode == 0 else "Training failed. See the training output for details."
+        except SystemExit as exc:
+            output = str(exc)[-12000:]
+            state, message = "error", "Training could not complete. Review the labeled dataset and model requirements."
         except subprocess.TimeoutExpired as exc:
             output = ((exc.stdout or "") + "\nTraining exceeded the 15-minute limit.")[-12000:]
             state, message = "error", "Training timed out. Reduce dataset size or train from the command line."
         except OSError as exc:
             output = str(exc)
             state, message = "error", "Could not start the local training process."
+        except Exception as exc:
+            output = str(exc)[-12000:]
+            state, message = "error", "Training failed. Review the local training output and dataset."
         with _AI_TRAIN_LOCK:
             _AI_TRAIN_STATE = {"status": state, "message": message, "output": output}
 

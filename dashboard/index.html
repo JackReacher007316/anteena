@@ -54,7 +54,8 @@
     <div class="menu-item" id="btn-menu-encyclopedia">📖 <u>E</u>ncyclopedia</div>
     <div class="menu-item" id="btn-open-review">🧠 <u>A</u>I Review Desk</div>
     <div class="menu-item" id="btn-open-account">👤 <u>A</u>ccount / sign in</div>
-    <div class="menu-item" id="btn-install-app" role="button" tabindex="0">⬇ Install Anteena software</div>
+    <div class="menu-item" id="btn-install-app" role="button" tabindex="0">⬇ Install web app</div>
+    <a class="menu-item" id="btn-download-desktop" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.0.0-x64.exe" target="_blank" rel="noopener">🖥 Download Windows software</a>
     <div class="menu-item dropdown-parent">
       <u>D</u>isplay Theme ▼
       <div class="retro-dropdown" id="theme-dropdown">
@@ -1138,7 +1139,7 @@
       </header>
       <div class="review-intro">
         <strong>Upload an antenna design and click once to analyze it and generate graphs.</strong>
-        <span>Any antenna type is accepted. CST geometry images can also get clearly labeled illustrative S11 and polar reference graphs when you provide the antenna type and center frequency. Uploaded CSV sweeps take precedence as real supplied data.</span>
+        <span>Any antenna type is accepted. Windows users can install the full Anteena desktop workstation from the menu; the browser version remains available here. CST geometry images can also get clearly labeled illustrative S11 and polar reference graphs when you provide the antenna type and center frequency.</span>
       </div>
       <div class="review-grid">
         <div class="review-inputs">
@@ -1184,6 +1185,11 @@
           <section class="review-agent" aria-label="Antenna AI assistant">
             <div class="review-agent-title">🤖 ANTENNA ASSISTANT · REAL VISION AI OPTIONAL</div>
             <div id="review-real-ai-status" class="review-empty">Real AI requires the local bridge and an OpenAI API key configured on your PC.</div>
+            <div id="desktop-ai-settings" class="desktop-ai-settings" hidden>
+              <label for="desktop-openai-key">Desktop app · OpenAI API key (encrypted with Windows secure storage)</label>
+              <div class="desktop-ai-key-row"><input id="desktop-openai-key" type="password" autocomplete="new-password" placeholder="Paste your API key here; never into chat"><button class="tactile-btn" id="desktop-save-ai-key" type="button">SAVE KEY</button><button class="tactile-btn" id="desktop-clear-ai-key" type="button">REMOVE</button></div>
+              <small id="desktop-ai-key-status">The key stays on this PC and is sent only to the local bridge for model calls.</small>
+            </div>
             <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> Send my question, review context, and selected image to OpenAI through my local bridge (may incur API charges).</label>
             <div class="review-chat-log" id="review-chat-log" aria-live="polite"><div class="review-chat-message agent">Unconfigured/offline mode uses only rule-based review notes. Enable hosted vision AI above to request an actual model response.</div></div>
             <label class="review-label" for="review-chat-input">Ask about your design</label>

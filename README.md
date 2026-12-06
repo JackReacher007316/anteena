@@ -132,11 +132,13 @@ The Review Desk now has an optional **trained image model** backed by the local 
 
 This is a real supervised model pipeline, not a pretrained foundation model; prediction quality depends on the labeled examples supplied by the owner. The browser-only keyword guess remains a fallback, and an image alone cannot yield an RF/S11 response.
 
-## Install Anteena as desktop/mobile software
+## Anteena Windows desktop software
 
-Anteena can be installed from its secure hosted dashboard as a Progressive Web App (PWA). Open the dashboard in a supported browser (Chrome/Edge on desktop, or use Add to Home Screen on mobile) and choose **Install Anteena software** from the menu. On supported browsers this opens the native install prompt; otherwise use the browser's Install app / Add to Home Screen menu. The installed app has its own window, icon, and cached dashboard shell. The service worker caches the interface files for faster startup and basic offline shell access; live AI, Firebase sign-in, MATLAB/CST links, remote libraries, and live data still require their configured services and an internet/local connection.
+Anteena now has a native Windows desktop wrapper and an NSIS setup installer. The app opens in its own workstation window, runs the local antenna bridge automatically, keeps antenna datasets/models in the current user's AppData folder, starts/stops its managed bridge with the app, and exposes MATLAB/Review Desk actions in a native menu. The bridge runtime and the local image classifier dependencies are bundled; a separate Python installation is not needed for the installer. MATLAB/CST themselves still need to be installed separately.
 
-This is an installable web app, not a signed native Windows `.exe`/MSI. MATLAB's local bridge still needs to be installed separately with `install_live_link.bat` when MATLAB integration is needed.
+The desktop app includes an optional OpenAI API key field in the Review Desk. When saved there, the key is encrypted using Windows OS-backed Electron secure storage and passed only to the local bridge process. The explicit AI consent checkbox is still required before sending questions/images to the provider. Provider charges may apply. Firebase visitor authentication still requires the site owner's Firebase project configuration.
+
+The Windows installer is published from the GitHub Releases page and linked in the website menu as **Download Windows software**. The installer is currently unsigned, so Windows SmartScreen may display the standard unknown-publisher warning; inspect the release and source before choosing to install. Mobile browsers can still install the hosted Progressive Web App. Native `.exe` is Windows x64 only; MATLAB/CST integration requires those vendor applications to be installed locally.
 
 ## Optional real multimodal AI (OpenAI)
 

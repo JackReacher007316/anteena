@@ -15,6 +15,12 @@
   const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   const syncButton = () => {
     if (!installButton) return;
+    if (window.anteenaDesktop?.isDesktop) {
+      installButton.textContent = '✓ Anteena Desktop';
+      installButton.setAttribute('aria-disabled', 'true');
+      installButton.classList.add('is-installed');
+      return;
+    }
     installButton.textContent = isInstalled() ? '✓ Anteena app installed' : '⬇ Install Anteena software';
     installButton.setAttribute('aria-disabled', String(isInstalled()));
     installButton.classList.toggle('is-installed', isInstalled());

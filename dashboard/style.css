@@ -2669,6 +2669,12 @@ body {
 .review-ai-consent { display:flex; align-items:flex-start; gap:7px; color:#fbbf24; font-size:11px; line-height:1.4; }
 .review-ai-consent input { flex:none; margin-top:2px; }
 #review-real-ai-status { font-size:11px; line-height:1.4; }
+.desktop-ai-settings { display:grid; gap:6px; padding:8px; border:1px solid #334155; background:#080e16; color:var(--text-muted); font-size:10px; line-height:1.4; }
+.desktop-ai-settings[hidden] { display:none; }
+.desktop-ai-settings > label { color:#a5f3fc; font-family:var(--font-mono); }
+.desktop-ai-key-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:5px; }
+.desktop-ai-key-row input { min-width:0; padding:7px; color:var(--text-main); background:var(--win-dark); border:1px solid var(--win-border-hi); font:11px var(--font-code); }
+.desktop-ai-key-row button { padding:5px 8px; font-size:10px; }
 .review-chat-log { max-height:240px; overflow:auto; display:grid; gap:7px; padding:6px; background:#050a0f; }
 .review-chat-message { max-width:96%; padding:7px 9px; border-radius:4px; font-size:11px; line-height:1.5; white-space:pre-wrap; }
 .review-chat-message.agent { color:#d7e8f7; background:#102435; justify-self:start; }

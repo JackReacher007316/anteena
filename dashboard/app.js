@@ -4877,6 +4877,31 @@ function initUploadReview() {
     try{const status=await getRealAiStatus();realAiStatusEl.textContent=status.configured?`READY · ${status.provider} ${status.model}. A request is sent only when you press ASK.`:status.message;}
     catch(error){realAiStatusEl.textContent=error.message||'Could not check real AI status.';}
   });
+  const desktopApiKeySettings=document.getElementById('desktop-ai-settings');
+  if(window.anteenaDesktop?.isDesktop&&desktopApiKeySettings){
+    desktopApiKeySettings.hidden=false;
+    const keyInput=document.getElementById('desktop-openai-key'),keyStatus=document.getElementById('desktop-ai-key-status');
+    const saveKeyButton=document.getElementById('desktop-save-ai-key'),clearKeyButton=document.getElementById('desktop-clear-ai-key');
+    const syncDesktopKeyStatus=async()=>{
+      try{const status=await window.anteenaDesktop.getStatus();keyStatus.textContent=status.safeKeyStorageAvailable?(status.savedSecurely?'An API key is saved securely on this PC. It is never displayed again.':status.configured?'A key is available from the app environment but is not saved in Windows secure storage.':'No desktop API key saved yet.'):'Secure key storage is not available on this PC.';}
+      catch(_){keyStatus.textContent='Could not read desktop secure-storage status.';}
+    };
+    syncDesktopKeyStatus();
+    saveKeyButton.addEventListener('click',async()=>{
+      const value=keyInput.value.trim();if(!value){keyStatus.textContent='Enter the provider key in this password field first.';return;}
+      saveKeyButton.disabled=true;keyStatus.textContent='Encrypting the key in Windows secure storage and restarting the local AI bridge…';
+      try{const result=await window.anteenaDesktop.saveOpenAiKey(value);keyInput.value='';keyStatus.textContent=result.message;const status=await getRealAiStatus();realAiStatusEl.textContent=status.configured?`READY · ${status.provider} ${status.model}. A request is sent only when you press ASK.`:status.message;}
+      catch(error){keyStatus.textContent=error.message||'Could not save the key securely.';}
+      finally{saveKeyButton.disabled=false;syncDesktopKeyStatus();}
+    });
+    clearKeyButton.addEventListener('click',async()=>{
+      if(!window.confirm('Remove the saved OpenAI key from this PC?'))return;
+      clearKeyButton.disabled=true;keyStatus.textContent='Removing the saved key…';
+      try{const result=await window.anteenaDesktop.clearOpenAiKey();keyStatus.textContent=result.message;realAiStatusEl.textContent='OpenAI key removed. Hosted AI is disabled until you save a key again.';}
+      catch(error){keyStatus.textContent=error.message||'Could not remove the saved key.';}
+      finally{clearKeyButton.disabled=false;syncDesktopKeyStatus();}
+    });
+  }
   const fileToDataUrl=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Could not read image for hosted analysis.'));reader.readAsDataURL(file);});
   const parseMetric = (text, regex, convert = x => x) => {
     const m = text.match(regex);
