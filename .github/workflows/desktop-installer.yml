@@ -38,16 +38,17 @@ jobs:
       - name: Build bundled local antenna bridge
         shell: pwsh
         run: |
+          $workspace = $env:GITHUB_WORKSPACE
           $pyinstallerArgs = @(
             '--noconfirm', '--clean', '--onefile', '--windowed',
             '--name', 'AnteenaBridge',
-            '--distpath', 'desktop/bridge-dist',
-            '--workpath', 'desktop/pyinstaller-work',
-            '--specpath', 'desktop/pyinstaller-spec',
-            '--paths', 'python',
-            '--add-data', 'dashboard;dashboard',
-            '--add-data', 'python;python',
-            '--add-data', 'matlab;matlab',
+            '--distpath', (Join-Path $workspace 'desktop/bridge-dist'),
+            '--workpath', (Join-Path $workspace 'desktop/pyinstaller-work'),
+            '--specpath', (Join-Path $workspace 'desktop/pyinstaller-spec'),
+            '--paths', (Join-Path $workspace 'python'),
+            '--add-data', "$(Join-Path $workspace 'dashboard');dashboard",
+            '--add-data', "$(Join-Path $workspace 'python');python",
+            '--add-data', "$(Join-Path $workspace 'matlab');matlab",
             '--collect-all', 'numpy',
             '--collect-all', 'scipy',
             '--collect-all', 'sklearn',
