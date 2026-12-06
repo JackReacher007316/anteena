@@ -2,10 +2,11 @@
 'use strict';
 
 const CACHE_PREFIX = 'anteena-pwa-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const APP_SHELL = [
   './',
   './index.html',
+  './guide.html',
   './app.js',
   './style.css',
   './reference_curves.js',
