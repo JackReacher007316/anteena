@@ -132,6 +132,12 @@ The Review Desk now has an optional **trained image model** backed by the local 
 
 This is a real supervised model pipeline, not a pretrained foundation model; prediction quality depends on the labeled examples supplied by the owner. The browser-only keyword guess remains a fallback, and an image alone cannot yield an RF/S11 response.
 
+## Install Anteena as desktop/mobile software
+
+Anteena can be installed from its secure hosted dashboard as a Progressive Web App (PWA). Open the dashboard in a supported browser (Chrome/Edge on desktop, or use Add to Home Screen on mobile) and choose **Install Anteena software** from the menu. On supported browsers this opens the native install prompt; otherwise use the browser's Install app / Add to Home Screen menu. The installed app has its own window, icon, and cached dashboard shell. The service worker caches the interface files for faster startup and basic offline shell access; live AI, Firebase sign-in, MATLAB/CST links, remote libraries, and live data still require their configured services and an internet/local connection.
+
+This is an installable web app, not a signed native Windows `.exe`/MSI. MATLAB's local bridge still needs to be installed separately with `install_live_link.bat` when MATLAB integration is needed.
+
 ## Optional real multimodal AI (OpenAI)
 
 The Review Desk can send a user question, review context, and—only after the user checks the explicit consent box—the selected image to OpenAI's vision-capable `gpt-4o-mini` model. This is a genuine hosted model call, not the local keyword helper. The API key stays in the environment of the local bridge process and is never embedded in the website or returned by the status endpoint. Each provider request may incur charges and is subject to OpenAI's service/data terms.
