@@ -37,24 +37,27 @@ jobs:
         run: python -m pip install --upgrade pyinstaller numpy pillow scikit-learn joblib
       - name: Build bundled local antenna bridge
         shell: pwsh
-        run: >-
-          pyinstaller --noconfirm --clean --onefile --windowed
-          --name AnteenaBridge
-          --distpath desktop/bridge-dist
-          --workpath desktop/pyinstaller-work
-          --specpath desktop/pyinstaller-spec
-          --paths python
-          --add-data "dashboard;dashboard"
-          --add-data "python;python"
-          --add-data "matlab;matlab"
-          --collect-all numpy
-          --collect-all scipy
-          --collect-all sklearn
-          --collect-all PIL
-          --collect-all joblib
-          --hidden-import antenna_image_classifier
-          --hidden-import train_antenna_image_classifier
-          dashboard/bridge_server.py
+        run: |
+          $pyinstallerArgs = @(
+            '--noconfirm', '--clean', '--onefile', '--windowed',
+            '--name', 'AnteenaBridge',
+            '--distpath', 'desktop/bridge-dist',
+            '--workpath', 'desktop/pyinstaller-work',
+            '--specpath', 'desktop/pyinstaller-spec',
+            '--paths', 'python',
+            '--add-data', 'dashboard;dashboard',
+            '--add-data', 'python;python',
+            '--add-data', 'matlab;matlab',
+            '--collect-all', 'numpy',
+            '--collect-all', 'scipy',
+            '--collect-all', 'sklearn',
+            '--collect-all', 'PIL',
+            '--collect-all', 'joblib',
+            '--hidden-import', 'antenna_image_classifier',
+            '--hidden-import', 'train_antenna_image_classifier',
+            'dashboard/bridge_server.py'
+          )
+          python -m PyInstaller @pyinstallerArgs
       - name: Install desktop dependencies
         run: npm ci
       - name: Validate desktop package and web assets
