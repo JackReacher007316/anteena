@@ -138,7 +138,22 @@ Anteena now has a native Windows desktop wrapper and an NSIS setup installer. Th
 
 The desktop app includes an optional OpenAI API key field in the Review Desk. When saved there, the key is encrypted using Windows OS-backed Electron secure storage and passed only to the local bridge process. The explicit AI consent checkbox is still required before sending questions/images to the provider. Provider charges may apply. Firebase visitor authentication still requires the site owner's Firebase project configuration.
 
-The Windows installer is published from the GitHub Releases page and linked in the website menu as **Download Windows software**. The installer is currently unsigned, so Windows SmartScreen may display the standard unknown-publisher warning; inspect the release and source before choosing to install. Mobile browsers can still install the hosted Progressive Web App. Native `.exe` is Windows x64 only; MATLAB/CST integration requires those vendor applications to be installed locally.
+### Download and install
+
+**[Download Anteena Setup 1.0.0 for Windows x64](https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.0.0-x64.exe)**, or use **Download Windows software** in the website menu. Run the downloaded setup, choose an install folder if desired, finish the wizard, then launch **Anteena** from the desktop or Start menu. The installer includes the application and its local bridge; a separate Python installation is not required. Your local datasets and trained models stay in your Windows user profile.
+
+This is a Windows x64 installer. It is unsigned, so Windows SmartScreen may show an unknown-publisher warning; only continue if you trust the download and release source. MATLAB and CST are proprietary vendor applications and are **not** included. Install and activate MATLAB separately on the same PC before connecting it.
+
+### Connect MATLAB from Anteena Desktop
+
+1. Install and activate MATLAB on the Windows PC where Anteena Desktop is installed. MATLAB in its standard `Program Files/MATLAB/R...` location is detected automatically.
+2. Launch Anteena Desktop. It starts its bundled local bridge automatically; keep Anteena open while using the live link.
+3. Click **CONNECT MATLAB (LIVE)** on the dashboard toolbar (or choose **Workstation → MATLAB Co-Simulation** from the native app menu). The bridge asks MATLAB to open `live_verify`.
+4. Change an antenna or a parameter in the dashboard. The live MATLAB window receives the input, recomputes its checks, and reports PASS/FAIL results back to Anteena.
+
+If MATLAB is installed outside the standard location and is not detected, define the Windows `MATLAB_EXE` environment variable as the full path to `matlab.exe`, then restart Anteena. If the bridge cannot start, make sure port 8000 is free and restart the desktop app. MATLAB and Anteena must run on the same PC; the public website by itself cannot launch software on your computer.
+
+For browser-only use, MATLAB still needs a local bridge on that PC. Follow the **MATLAB Co-Sim (F4)** panel in the dashboard for its one-time connector setup. Mobile browsers can install the hosted Progressive Web App, but the native `.exe` is Windows x64 only.
 
 ## Optional real multimodal AI (OpenAI)
 
