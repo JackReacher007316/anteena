@@ -79,7 +79,17 @@ jobs:
           node tests/test_pwa.js
           node tests/test_reference_curves.js
       - name: Build Anteena Windows installer
-        run: npm run dist
+        shell: pwsh
+        run: |
+          $buildOutput = & npm run dist 2>&1
+          $buildExitCode = $LASTEXITCODE
+          $buildOutput | ForEach-Object { Write-Host $_ }
+          if ($buildExitCode -ne 0) {
+            $diagnostic = ($buildOutput | Select-Object -Last 12 | ForEach-Object { "$_" }) -join ' | '
+            $diagnostic = $diagnostic.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A').Replace(':', '%3A').Replace(',', '%2C')
+            Write-Host "::error title=Windows installer packaging failed::$diagnostic"
+            exit $buildExitCode
+          }
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
