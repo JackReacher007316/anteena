@@ -57,7 +57,15 @@ jobs:
             '--hidden-import', 'train_antenna_image_classifier',
             'dashboard/bridge_server.py'
           )
-          python -m PyInstaller @pyinstallerArgs
+          $buildOutput = & python -m PyInstaller @pyinstallerArgs 2>&1
+          $buildExitCode = $LASTEXITCODE
+          $buildOutput | ForEach-Object { Write-Host $_ }
+          if ($buildExitCode -ne 0) {
+            $diagnostic = ($buildOutput | Select-Object -Last 12 | ForEach-Object { "$_" }) -join ' | '
+            $diagnostic = $diagnostic.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A').Replace(':', '%3A').Replace(',', '%2C')
+            Write-Host "::error title=PyInstaller bridge build failed::$diagnostic"
+            exit $buildExitCode
+          }
       - name: Install desktop dependencies
         run: npm ci
       - name: Validate desktop package and web assets
