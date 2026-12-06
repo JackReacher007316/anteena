@@ -6,7 +6,7 @@
   "main": "desktop/main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis --x64",
+    "dist": "electron-builder --win nsis --x64 --publish never",
     "dist:dir": "electron-builder --dir"
   },
   "devDependencies": {
