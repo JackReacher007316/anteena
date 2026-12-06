@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>HP-8753E / CST EM-CAD Workstation | ML Antenna Surrogate Framework</title>
   <meta name="description" content="Antenna design workstation with local image, Word, and code review plus engineering analysis."/>
+  <meta name="theme-color" content="#07121c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Anteena" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/anteena-192.png" />
   <!-- Firebase Web config is public client configuration, not a private credential. Fill these after creating the Firebase project. -->
   <meta name="firebase-api-key" content="FIREBASE_API_KEY" />
   <meta name="firebase-auth-domain" content="FIREBASE_AUTH_DOMAIN" />
@@ -49,6 +54,7 @@
     <div class="menu-item" id="btn-menu-encyclopedia">📖 <u>E</u>ncyclopedia</div>
     <div class="menu-item" id="btn-open-review">🧠 <u>A</u>I Review Desk</div>
     <div class="menu-item" id="btn-open-account">👤 <u>A</u>ccount / sign in</div>
+    <div class="menu-item" id="btn-install-app" role="button" tabindex="0">⬇ Install Anteena software</div>
     <div class="menu-item dropdown-parent">
       <u>D</u>isplay Theme ▼
       <div class="retro-dropdown" id="theme-dropdown">
@@ -1217,6 +1223,7 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        RETRO BOTTOM STATUS BAR (RECESSED PANELS)
   ══════════════════════════════════════════════════════════════════════ -->
+  <div id="pwa-status" class="pwa-status" role="status" aria-live="polite"></div>
   <footer class="os-statusbar">
     <div class="status-panel">READY</div>
     <div class="status-panel" id="status-topology-count">30 ANTENNA TOPOLOGIES ACTIVE</div>
@@ -1231,5 +1238,6 @@
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" defer></script>
 <script src="reference_curves.js"></script>
 <script src="app.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>

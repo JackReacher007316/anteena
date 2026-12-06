@@ -2677,6 +2677,9 @@ body {
 .review-chat-compose input { min-width:0; flex:1; padding:8px; color:var(--text-main); background:var(--win-dark); border:1px solid var(--win-border-hi); font:12px var(--font-code); }
 .review-chat-compose button { color:#fff; background:#0369a1; border-color:#38bdf8; }
 .review-agent small { color:var(--text-muted); font-size:10px; line-height:1.4; }
+.pwa-status { position:fixed; z-index:1200; right:16px; bottom:28px; max-width:min(440px,calc(100vw - 32px)); padding:10px 14px; color:#e0f2fe; background:#082f49; border:1px solid #38bdf8; box-shadow:0 8px 28px #0009; font:12px/1.45 var(--font-mono); opacity:0; pointer-events:none; transform:translateY(10px); transition:opacity .18s, transform .18s; }
+.pwa-status.visible { opacity:1; transform:translateY(0); }
+#btn-install-app.is-installed { color:#86efac; }
 .account-window { width:min(500px, 94vw); max-height:92vh; overflow:auto; }
 .account-content { padding:26px; display:flex; align-items:stretch; flex-direction:column; text-align:center; gap:12px; }
 .account-mark { font-size:42px; align-self:center; }
