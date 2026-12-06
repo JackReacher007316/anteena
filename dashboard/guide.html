@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111b">
+  <meta name="description" content="Anteena practical field guide: install the Windows workstation, connect MATLAB, automate CST, read antenna plots, and troubleshoot the local bridge.">
+  <title>Anteena Engineering Field Guide</title>
+  <style>
+    :root { color-scheme: dark; --bg:#08111b; --panel:#101c29; --panel2:#0b1621; --line:#294157; --text:#dbe7f2; --muted:#9aafc1; --cyan:#67e8f9; --green:#86efac; --amber:#fbbf24; --red:#fca5a5; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:82px; }
+    body { margin:0; color:var(--text); background:radial-gradient(ellipse at 10% 0,#102a3c 0,transparent 38%),var(--bg); font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:var(--cyan); }
+    a:hover { color:#cffafe; }
+    code,pre,kbd { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+    code { color:#a5f3fc; overflow-wrap:anywhere; }
+    .topbar { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px max(20px,calc((100vw - 1180px)/2)); background:#08111beF; border-bottom:1px solid var(--line); backdrop-filter:blur(10px); }
+    .brand { color:#e0f2fe; font-weight:800; letter-spacing:.05em; text-decoration:none; }
+    .top-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .button { display:inline-flex; padding:8px 12px; border:1px solid #48a6bb; border-radius:5px; color:#05202a; background:var(--cyan); font-size:13px; font-weight:750; text-decoration:none; }
+    .button.secondary { color:var(--text); background:#142638; border-color:var(--line); }
+    .wrap { width:min(1180px,calc(100% - 32px)); margin:0 auto; }
+    .hero { padding:48px 0 25px; }
+    .eyebrow { color:var(--green); font:700 11px ui-monospace,monospace; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { margin:8px 0; font-size:clamp(32px,6vw,54px); line-height:1.08; letter-spacing:-.035em; }
+    .hero p { max-width:780px; margin:12px 0; color:#b6c7d6; font-size:17px; }
+    .notice { padding:14px 16px; margin:16px 0 25px; border:1px solid #80621e; border-left:4px solid var(--amber); border-radius:6px; background:#211a0b; color:#f8e6b7; }
+    .notice strong { color:#fff1bd; }
+    .layout { display:grid; grid-template-columns:245px minmax(0,1fr); align-items:start; gap:22px; padding-bottom:56px; }
+    .toc { position:sticky; top:72px; max-height:calc(100vh - 88px); overflow:auto; padding:15px; border:1px solid var(--line); border-radius:8px; background:#0c1722; }
+    .toc h2 { margin:0 0 9px; color:#e0f2fe; font:700 12px ui-monospace,monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .toc a { display:block; padding:6px 4px; color:#b7cbdc; font-size:13px; text-decoration:none; border-bottom:1px solid #ffffff0b; }
+    .toc a:hover { color:var(--cyan); }
+    main { min-width:0; }
+    section.guide-section { padding:22px; margin:0 0 16px; scroll-margin-top:76px; border:1px solid var(--line); border-radius:9px; background:linear-gradient(145deg,#111f2c,#0c1721); box-shadow:0 10px 30px #0002; }
+    h2 { margin:0 0 10px; color:#e7f4fc; font-size:23px; line-height:1.25; }
+    h3 { margin:20px 0 7px; color:#b6e9f4; font-size:17px; }
+    h4 { margin:13px 0 4px; color:#d8eaf4; font-size:14px; }
+    p { margin:7px 0 11px; }
+    .muted { color:var(--muted); }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:14px 0; }
+    .card { min-width:0; padding:14px; border:1px solid #294157; border-radius:7px; background:var(--panel2); }
+    .card h3,.card h4 { margin-top:0; }
+    .steps { display:grid; gap:10px; padding-left:24px; }
+    .steps li { padding-left:4px; }
+    pre { max-width:100%; overflow:auto; padding:13px 15px; border:1px solid #314559; border-radius:6px; background:#050b11; color:#d8f3ff; font-size:12px; line-height:1.55; }
+    .tip { padding:11px 13px; margin:12px 0; border-left:3px solid #38bdf8; background:#0b2432; color:#c9e8f4; }
+    .warn { border-left-color:var(--amber); background:#241d0d; color:#f5e6bc; }
+    .danger { border-left-color:#fb7185; background:#2a1219; color:#ffd5da; }
+    .checklist { padding-left:20px; }
+    .checklist li { margin:6px 0; }
+    table { width:100%; border-collapse:collapse; margin:12px 0; font-size:13px; }
+    th,td { padding:9px 10px; border:1px solid #30465a; text-align:left; vertical-align:top; }
+    th { color:#bceffa; background:#122536; }
+    td { color:#c5d3df; }
+    details { margin:9px 0; padding:10px 12px; border:1px solid #294157; border-radius:6px; background:#0a1520; }
+    summary { color:#c7eff8; font-weight:700; cursor:pointer; }
+    .pill { display:inline-block; padding:2px 8px; border:1px solid #395b70; border-radius:999px; color:#c1e8f4; font:11px ui-monospace,monospace; }
+    .footer { padding:24px 0 40px; color:#8da3b5; border-top:1px solid var(--line); font-size:12px; }
+    @media (max-width:850px) { .layout { grid-template-columns:1fr; } .toc { position:static; max-height:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; } .toc h2 { grid-column:1/-1; } }
+    @media (max-width:580px) { .wrap { width:min(100% - 22px,1180px); } .topbar { padding:10px 12px; } .top-actions { gap:6px; } .button { padding:7px 8px; font-size:11px; } .hero { padding:32px 0 18px; } section.guide-section { padding:16px 14px; } .grid { grid-template-columns:1fr; } .toc { grid-template-columns:1fr; } table { display:block; overflow-x:auto; white-space:normal; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">ANTEENA · FIELD GUIDE</a>
+    <div class="top-actions">
+      <a class="button secondary" href="./index.html">Back to workstation</a>
+      <a class="button" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.0.0-x64.exe" target="_blank" rel="noopener">Download Windows app</a>
+    </div>
+  </header>
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Setup · MATLAB · CST Studio Suite · RF workflow</div>
+      <h1>Anteena Engineering Field Guide</h1>
+      <p>Practical setup instructions, connection help, RF interpretation tips, and important limits—so you know what the workstation does, what MATLAB and CST do, and which results need a real solver or measurement.</p>
+      <div class="notice"><strong>Important:</strong> Anteena is an engineering dashboard and integration toolkit, not CST Studio Suite or a full-wave EM solver. MATLAB and CST are separate licensed products. A green link or a matching dashboard/MATLAB check does not, by itself, validate a physical antenna.</div>
+    </header>
+    <div class="layout">
+      <nav class="toc" aria-label="Guide contents">
+        <h2>On this page</h2>
+        <a href="#overview">1 · How the pieces connect</a>
+        <a href="#install">2 · Install Windows app</a>
+        <a href="#matlab">3 · MATLAB live link</a>
+        <a href="#cst">4 · CST workflow</a>
+        <a href="#rf-tips">5 · RF plots & design tips</a>
+        <a href="#data-models">6 · Data & model limits</a>
+        <a href="#troubleshooting">7 · Troubleshooting</a>
+        <a href="#privacy">8 · Privacy & local data</a>
+        <a href="#files">9 · Handy files & commands</a>
+      </nav>
+      <main>
+        <section class="guide-section" id="overview">
+          <span class="pill">START HERE</span>
+          <h2>1. How the pieces connect</h2>
+          <p>Choose one of these paths. For the simplest Windows setup, use Anteena Desktop. The browser page is static; it cannot start MATLAB or CST on your computer until a local connector is running there.</p>
+          <div class="grid">
+            <article class="card"><h3>Native Windows workstation</h3><p><strong>Dashboard in Anteena Desktop → bundled local bridge on this PC → MATLAB installed on this PC.</strong> The app manages the bridge for you. CST automation is an optional, separate MATLAB-to-CST COM workflow.</p><p class="muted">No separate Python install is needed for the Anteena installer. MATLAB and CST are not bundled.</p></article>
+            <article class="card"><h3>Hosted website / browser</h3><p><strong>GitHub Pages dashboard → local bridge/connector on your own PC → MATLAB on that PC.</strong> The website does not remotely control a PC, and signing into a website does not create a local MATLAB connection.</p><p class="muted">Use the MATLAB Co-Sim (F4) panel for the browser connector's one-time setup.</p></article>
+          </div>
+          <div class="tip"><strong>Rule of thumb:</strong> the dashboard sends design inputs to MATLAB's <code>live_verify</code> link. That link compares the browser calculations with Anteena's separate MATLAB equations. It is not the same thing as running a CST solver.</div>
+        </section>
+
+        <section class="guide-section" id="install">
+          <span class="pill">WINDOWS x64 · v1.0.0</span>
+          <h2>2. Install Anteena Desktop</h2>
+          <ol class="steps">
+            <li>Download the <a href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.0.0-x64.exe" target="_blank" rel="noopener">Anteena Windows installer</a> from the official GitHub Release.</li>
+            <li>Run the setup wizard. Choose an install folder if you want, finish setup, then open Anteena from the desktop shortcut or Start menu.</li>
+            <li>The app starts its local bridge automatically and opens the dashboard in a native application window. Keep the app open while using MATLAB live link features.</li>
+          </ol>
+          <div class="grid">
+            <div class="card"><h3>What the installer includes</h3><ul class="checklist"><li>Native Anteena application window and menus.</li><li>Bundled local bridge and Python runtime dependencies.</li><li>Local dataset/model storage in your Windows user profile.</li><li>Desktop and Start Menu shortcuts.</li></ul></div>
+            <div class="card"><h3>What you install separately</h3><ul class="checklist"><li>MATLAB, with a valid MathWorks license, for MATLAB features.</li><li>CST Studio Suite, with its own valid license, for CST full-wave simulation.</li><li>The Anteena app does not install, activate, or license vendor software.</li></ul></div>
+          </div>
+          <div class="notice"><strong>Windows warning:</strong> the setup is currently unsigned, so SmartScreen may report an unknown publisher. Download only from the official release link above and review the source before you decide whether to continue.</div>
+        </section>
+
+        <section class="guide-section" id="matlab">
+          <span class="pill">LIVE INPUT · MATLAB RE-CALCULATION</span>
+          <h2>3. Connect MATLAB</h2>
+          <h3>Using Anteena Desktop</h3>
+          <ol class="steps">
+            <li>Install and activate MATLAB on the same Windows PC. Standard locations under <code>C:\Program Files\MATLAB\R...\bin\matlab.exe</code> are searched automatically.</li>
+            <li>Open Anteena Desktop and wait for its local dashboard to load.</li>
+            <li>Click <strong>CONNECT MATLAB (LIVE)</strong> on the dashboard toolbar. You can also use the app's <strong>Workstation → MATLAB Co-Simulation</strong> menu.</li>
+            <li>MATLAB should open the <strong>Web Dashboard → MATLAB Live Verification</strong> window. Change an antenna or parameter in Anteena and watch MATLAB receive the input and report its checks back.</li>
+          </ol>
+          <p>In MATLAB, <code>live_verify</code> brings back the live window if it was hidden. <code>live_verify stop</code> ends the running link. Closing the figure alone can leave the timer running until you stop it or quit MATLAB.</p>
+          <h3>Using the hosted website instead</h3>
+          <p>Install/start the local PC connector from the dashboard's <strong>MATLAB Co-Sim (F4)</strong> panel first, then click <strong>CONNECT MATLAB (LIVE)</strong>. If your browser asks for permission to access a local device/network, allow it for this site. The hosted page still talks to <code>127.0.0.1</code> on your own computer; it cannot reach MATLAB on another person's computer.</p>
+          <div class="tip"><strong>Manual developer setup from a repository checkout:</strong> start the bridge from the repository root, then start the MATLAB link from the MATLAB folder.</div>
+          <pre><code>python dashboard/bridge_server.py --port 8000</code></pre>
+          <pre><code>cd('C:\path\to\anteena\matlab');
+live_verify</code></pre>
+          <p class="muted">The installer user does not need to run these commands; they are for a source checkout or troubleshooting.</p>
+          <h3>What does a successful link prove?</h3>
+          <p>It proves MATLAB can exchange input/results with the local bridge and that MATLAB's <code>antenna_model</code> implementation can check values against the dashboard calculation. It does <strong>not</strong> prove the design has been solved by CST, measured in a lab, or validated for fabrication.</p>
+        </section>
+
+        <section class="guide-section" id="cst">
+          <span class="pill">OPTIONAL · LICENSED CST INSTALL REQUIRED</span>
+          <h2>4. CST Studio Suite workflow</h2>
+          <p>The repository contains MATLAB COM/ActiveX helpers and CST VBA macros. This integration is separate from the simple Anteena↔MATLAB live link. CST automation requires Windows, MATLAB, CST installed and licensed on that PC, and CST's COM automation interface available.</p>
+          <h3>Connect MATLAB to an open CST project</h3>
+          <ol class="steps">
+            <li>Start CST, open a copy of your project, confirm its units, materials, boundaries, ports, solver, and frequency range.</li>
+            <li>In MATLAB, change to this repository's <code>matlab</code> folder. Connect to the active CST project or pass a project file path:</li>
+          </ol>
+          <pre><code>cd('C:\path\to\anteena\matlab');
+b = cst_matlab_connect();
+% or open a specific project:
+% b = cst_matlab_connect('C:\path\to\my_antenna.cst');
+b.isConnected</code></pre>
+          <p>If the return value is <code>false</code>, check that CST is open, licensed, and exposing its automation server. The helper does not turn an offline/mock response into a real CST solution.</p>
+          <h3>Set a project parameter, rebuild, solve, and read S11</h3>
+          <pre><code>% Replace the parameter name with one that exists in your CST project.
+b.setParameter('patch_length', 25);
+b.rebuild();
+b.runSolver();
+s11 = b.getS11();          % [frequency_GHz, S11_dB]
+plot(s11(:,1), s11(:,2));
+xlabel('Frequency (GHz)'); ylabel('S_{11} (dB)'); grid on</code></pre>
+          <p>Parameter names are project-specific. <code>getS11</code> looks for the CST result-tree item <code>1D Results\S-Parameters\S1,1</code>; your solver must have produced that result before it can be exported. A real full-wave solve may take minutes or longer.</p>
+          <h3>CST macro and sweep tips</h3>
+          <ul class="checklist">
+            <li>Example 3D builders include <code>cst_scripts/build_patch_3d.bas</code>, <code>build_dipole_3d.bas</code>, and other topology builders.</li>
+            <li>Sweep examples include <code>patch_antenna_sweep.bas</code>, <code>mimo_antenna_sweep.bas</code>, and <code>uwb_antenna_sweep.bas</code>.</li>
+            <li><code>export_cst_results.bas</code> attempts to export S-parameters, far-field data, and a summary CSV under the CST project folder's <code>ML_Export</code> directory.</li>
+            <li>Back up your project first. Inspect every macro and change any hard-coded output paths before running it; some sample sweeps contain a developer-specific <code>C:\Users\...\anteena\data\raw</code> path.</li>
+            <li>Start with a small sweep, confirm the exported CSV and units, then expand only after a few cases complete correctly.</li>
+          </ul>
+          <div class="notice"><strong>Important limit in this repository:</strong> <code>matlab/cst_matlab_verify.m</code> has demonstration fallback paths when CST COM is unavailable, and its ML comparison curve is generated by a placeholder formula rather than a trained surrogate model. Do not quote its displayed accuracy, R², or speed-up as real CST-vs-ML benchmark evidence. Use a live CST solver result and independently validated model/data for engineering claims.</div>
+        </section>
+
+        <section class="guide-section" id="rf-tips">
+          <span class="pill">ENGINEERING CHECKLIST</span>
+          <h2>5. RF plots and practical design tips</h2>
+          <div class="grid">
+            <article class="card"><h3>S11 / return loss</h3><p>S11 shows reflected signal versus frequency at a defined port reference. More-negative dB means less reflected power at that frequency. The common <strong>−10 dB</strong> match threshold is a rule of thumb, not a complete antenna-performance verdict.</p></article>
+            <article class="card"><h3>Bandwidth</h3><p>State the criterion used (for example, contiguous frequencies with S11 below −10 dB), the frequency range, and whether you mean absolute MHz or fractional percent. Do not compare bandwidths using different thresholds.</p></article>
+            <article class="card"><h3>Gain, directivity, efficiency</h3><p>These are different quantities. Directivity excludes losses; gain includes radiation efficiency; realized gain also includes mismatch effects. Note the reported definition, polarization, angle, frequency, and units.</p></article>
+            <article class="card"><h3>Repeatable sweeps</h3><p>Record geometry, material properties/loss tangent, feed/port, boundary conditions, solver, mesh settings, and frequency range alongside each result. Keep a known-good baseline project to compare against.</p></article>
+          </div>
+          <h3>Before trusting a CST plot</h3>
+          <ol class="steps">
+            <li>Confirm dimensions and material values use the intended unit system.</li>
+            <li>Check port placement, reference impedance, boundaries/open space, and solver band.</li>
+            <li>Review mesh/convergence warnings and refine until key metrics stabilize.</li>
+            <li>Check S11 and far-field results at the same frequencies and model revision.</li>
+            <li>Export raw results and preserve the CST project; a screenshot alone is hard to audit.</li>
+          </ol>
+          <div class="tip"><strong>Interpretation tip:</strong> a good S11 dip says the input is matched near that frequency; it does not alone prove high radiation efficiency, the desired radiation pattern, safe power handling, or compliance.</div>
+        </section>
+
+        <section class="guide-section" id="data-models">
+          <span class="pill">HONEST MODEL STATUS</span>
+          <h2>6. Data, models, and what the plots mean</h2>
+          <ul class="checklist">
+            <li>The dashboard's 30 antenna engines have MATLAB implementations intended to match the dashboard calculations. Agreement is software consistency—not full-wave validation.</li>
+            <li>The repository does not include a verified trained RF surrogate model or validated measured dataset. Treat dashboard response curves and preset values as illustrative calculations unless you replace them with your own verified data.</li>
+            <li>Reference S11/polar curves are labeled illustrative templates; they are not digitized from geometry images and are not CST/HFSS measurements.</li>
+            <li>The local image classifier is a HOG-feature + RBF-SVM pipeline. It needs the user's labeled images and training; it is not a general vision model or a pretrained antenna solver.</li>
+            <li>CSV sweeps are only as trustworthy as their source, units, geometry, solver configuration, and labels. Keep training and test cases separated by design/family to avoid leakage.</li>
+          </ul>
+          <div class="notice"><strong>Engineering decision:</strong> use CST/HFSS or measurement data for final validation before fabrication, safety review, or publication. Do not cite illustrative curves or generated benchmark cards as experimental results.</div>
+        </section>
+
+        <section class="guide-section" id="troubleshooting">
+          <span class="pill">QUICK FIXES</span>
+          <h2>7. Troubleshooting</h2>
+          <table>
+            <thead><tr><th>Symptom</th><th>Try this</th></tr></thead>
+            <tbody>
+              <tr><td>MATLAB shows offline / Connect button fails</td><td>Keep Anteena Desktop open; check MATLAB is installed on the same PC; restart Anteena and MATLAB; ensure another program is not occupying local port 8000.</td></tr>
+              <tr><td>MATLAB is installed but not found</td><td>Set <code>MATLAB_EXE</code> to the full path to <code>matlab.exe</code> in Windows Environment Variables, then fully close and reopen Anteena.</td></tr>
+              <tr><td>Browser website does not connect</td><td>The hosted page cannot start a local process. Install/start the PC connector from MATLAB Co-Sim (F4), allow local-network access if your browser asks, then reconnect.</td></tr>
+              <tr><td>CST COM connection is false</td><td>Run MATLAB on Windows; start and license CST first; open a 3D Microwave Studio project; verify CST's automation server is available. A mock/fallback response is not a live CST result.</td></tr>
+              <tr><td>S11 export is empty</td><td>Run a CST solver that creates <code>S1,1</code>, confirm the result-tree path and frequency units, then export again.</td></tr>
+              <tr><td>Results look too smooth or identical</td><td>Check whether the view is an illustrative template, a formula-based dashboard result, or actual CST-exported data. Only the last is a solver result; retain its project and settings.</td></tr>
+              <tr><td>Setup installer displays a warning</td><td>The installer is unsigned. Confirm you obtained it from the official GitHub Release; do not install software from an unexpected mirror.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="guide-section" id="privacy">
+          <span class="pill">LOCAL-FIRST</span>
+          <h2>8. Privacy, API keys, and local data</h2>
+          <ul class="checklist">
+            <li>The desktop bridge and user datasets/models run on your own PC. Desktop user data is kept in the current Windows user profile.</li>
+            <li>An optional OpenAI key saved from the desktop app is encrypted with Windows-backed secure storage and sent only to the local bridge when configured.</li>
+            <li>Images are sent to OpenAI only when the user enables the explicit consent option and submits a question; provider charges and provider data terms may apply.</li>
+            <li>The hosted website is static. Never paste a private API key into a browser-side form that is meant to publish or share it.</li>
+            <li>MATLAB and CST licensing, telemetry, and data handling follow their respective vendor terms.</li>
+          </ul>
+        </section>
+
+        <section class="guide-section" id="files">
+          <span class="pill">SOURCE MAP</span>
+          <h2>9. Handy files and commands</h2>
+          <table>
+            <thead><tr><th>Path / command</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>dashboard/bridge_server.py</code></td><td>Local web dashboard API and MATLAB bridge.</td></tr>
+              <tr><td><code>matlab/live_verify.m</code></td><td>Receives dashboard inputs, recomputes with the MATLAB engine, and reports checks.</td></tr>
+              <tr><td><code>matlab/antenna_model.m</code></td><td>Independent MATLAB calculation counterpart for the dashboard antenna formulas.</td></tr>
+              <tr><td><code>matlab/cst_matlab_connect.m</code></td><td>Windows COM/ActiveX helpers for a running CST installation.</td></tr>
+              <tr><td><code>matlab/cst_matlab_verify.m</code></td><td>CST/ML demonstration workflow; note the fallback and placeholder limitations above.</td></tr>
+              <tr><td><code>cst_scripts/</code></td><td>Sample CST geometry builders, sweeps, and result export macros; inspect paths before running.</td></tr>
+              <tr><td><code>live_verify stop</code></td><td>Stop the active MATLAB live-link timer from MATLAB.</td></tr>
+            </tbody>
+          </table>
+          <p><a href="./index.html">Return to Anteena workstation</a> · <a href="https://github.com/JackReacher007316/anteena">Browse the source repository</a> · <a href="https://github.com/JackReacher007316/anteena/releases/latest">View all releases</a></p>
+        </section>
+      </main>
+    </div>
+    <footer class="footer">Anteena is an engineering aid. Verify designs with the licensed solver or suitable measurements before relying on RF performance claims.</footer>
+  </div>
+</body>
+</html>

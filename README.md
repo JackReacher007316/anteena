@@ -140,6 +140,8 @@ The desktop app includes an optional OpenAI API key field in the Review Desk. Wh
 
 ### Download and install
 
+See the live [Anteena Engineering Field Guide](https://jackreacher007316.github.io/anteena/dashboard/guide.html) for installation, MATLAB/CST workflows, tips, and troubleshooting.
+
 **[Download Anteena Setup 1.0.0 for Windows x64](https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.0.0-x64.exe)**, or use **Download Windows software** in the website menu. Run the downloaded setup, choose an install folder if desired, finish the wizard, then launch **Anteena** from the desktop or Start menu. The installer includes the application and its local bridge; a separate Python installation is not required. Your local datasets and trained models stay in your Windows user profile.
 
 This is a Windows x64 installer. It is unsigned, so Windows SmartScreen may show an unknown-publisher warning; only continue if you trust the download and release source. MATLAB and CST are proprietary vendor applications and are **not** included. Install and activate MATLAB separately on the same PC before connecting it.

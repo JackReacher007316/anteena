@@ -351,6 +351,13 @@ body {
   color: #fbbf24 !important;
   font-size: 10px !important;
 }
+.desktop-guide-link {
+  color: #7dd3fc;
+  font: 11px var(--font-mono);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.desktop-guide-link:hover { color: #e0f2fe; }
 .desktop-setup-connect h3 {
   margin: 0 0 8px;
   color: #86efac;

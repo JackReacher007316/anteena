@@ -25,4 +25,9 @@ assert.match(html, /desktop-setup-banner/);
 assert.match(html, /Connect MATLAB in 3 steps/);
 assert.match(html, /CONNECT MATLAB \(LIVE\)/);
 assert.match(html, /MATLAB_EXE/);
-console.log('Desktop installer and MATLAB setup guidance tests passed.');
+assert.match(html, /CST \+ MATLAB field guide/);
+const guide = fs.readFileSync(path.join(root, 'dashboard/guide.html'), 'utf8');
+for (const topic of ['Anteena Engineering Field Guide', 'Connect MATLAB', 'CST Studio Suite workflow', 'RF plots and practical design tips', 'placeholder formula', 'hard-coded output paths']) {
+  assert.ok(guide.includes(topic), `guide is missing topic: ${topic}`);
+}
+console.log('Desktop installer, MATLAB setup, and engineering guide tests passed.');
