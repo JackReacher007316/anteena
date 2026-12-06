@@ -1,0 +1,23 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+assert.equal(pkg.build.productName, 'Anteena');
+assert.equal(pkg.build.appId, 'com.anteena.workstation');
+assert.equal(pkg.build.nsis.oneClick, false);
+assert.equal(pkg.build.nsis.createDesktopShortcut, true);
+assert.ok(pkg.build.extraResources.some(item => item.to === 'runtime/AnteenaBridge.exe'));
+for (const file of ['desktop/main.js', 'desktop/preload.js', 'desktop/assets/anteena.ico', '.github/workflows/desktop-installer.yml']) {
+  assert.ok(fs.existsSync(path.join(root, file)), `missing desktop component: ${file}`);
+}
+const main = fs.readFileSync(path.join(root, 'desktop/main.js'), 'utf8');
+assert.match(main, /safeStorage\.encryptString/);
+assert.match(main, /ANTENNA_USER_DATA_DIR|ANTEENA_USER_DATA_DIR/);
+assert.match(main, /127\.0\.0\.1/);
+assert.match(main, /contextIsolation: true/);
+assert.match(main, /nodeIntegration: false/);
+const html = fs.readFileSync(path.join(root, 'dashboard/index.html'), 'utf8');
+assert.match(html, /Download Windows software/);
+console.log('Desktop installer wiring tests passed.');

@@ -1,0 +1,55 @@
+{
+  "name": "anteena-desktop",
+  "version": "1.0.0",
+  "description": "Anteena antenna design, CST review, and MATLAB co-simulation desktop workstation",
+  "private": true,
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "dist:dir": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "tar": "^8.1.3"
+  },
+  "build": {
+    "appId": "com.anteena.workstation",
+    "productName": "Anteena",
+    "asar": true,
+    "directories": {
+      "buildResources": "desktop/assets",
+      "output": "release"
+    },
+    "files": [
+      "desktop/main.js",
+      "desktop/preload.js",
+      "desktop/assets/anteena.ico",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "desktop/bridge-dist/AnteenaBridge.exe",
+        "to": "runtime/AnteenaBridge.exe"
+      }
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "desktop/assets/anteena.ico",
+      "artifactName": "Anteena-Setup-${version}-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Anteena Antenna Workstation",
+      "uninstallDisplayName": "Anteena Antenna Workstation"
+    }
+  }
+}

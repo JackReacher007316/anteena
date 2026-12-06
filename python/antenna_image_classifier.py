@@ -14,8 +14,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASET_DIR = ROOT / "data" / "antenna_images"
-MODEL_DIR = ROOT / "data" / "models"
+USER_DATA_ROOT = Path(os.environ.get("ANTEENA_USER_DATA_DIR", ROOT)).expanduser()
+DATASET_DIR = USER_DATA_ROOT / "data" / "antenna_images"
+MODEL_DIR = USER_DATA_ROOT / "data" / "models"
 MODEL_PATH = MODEL_DIR / "antenna_image_classifier.joblib"
 METADATA_PATH = MODEL_DIR / "antenna_image_classifier.json"
 IMAGE_SIZE = (96, 96)
