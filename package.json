@@ -1,6 +1,6 @@
 {
   "name": "anteena-desktop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Anteena antenna design, CST review, and MATLAB co-simulation desktop workstation",
   "private": true,
   "main": "desktop/main.js",
@@ -37,7 +37,9 @@
       }
     ],
     "win": {
-      "target": ["nsis"],
+      "target": [
+        "nsis"
+      ],
       "icon": "desktop/assets/anteena.ico",
       "artifactName": "Anteena-Setup-${version}-x64.${ext}"
     },

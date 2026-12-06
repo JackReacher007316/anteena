@@ -201,7 +201,8 @@ function buildAppMenu() {
     { label: 'Workstation', submenu: [
       { label: 'Antenna Review Desk', accelerator: 'Ctrl+1', click: () => mainWindow?.webContents.executeJavaScript("document.getElementById('btn-open-review')?.click()") },
       { label: 'MATLAB Co-Simulation', accelerator: 'Ctrl+2', click: () => mainWindow?.webContents.executeJavaScript("document.getElementById('btn-open-matlab')?.click()") },
-      { label: 'Account / Sign In', accelerator: 'Ctrl+3', click: () => mainWindow?.webContents.executeJavaScript("document.getElementById('btn-open-account')?.click()") }
+      { label: 'Account / Sign In', accelerator: 'Ctrl+3', click: () => mainWindow?.webContents.executeJavaScript("document.getElementById('btn-open-account')?.click()") },
+      { label: 'Engineering AI Copilot', accelerator: 'Ctrl+4', click: () => mainWindow?.webContents.executeJavaScript("document.getElementById('btn-open-ai-copilot')?.click()") }
     ] },
     { label: 'View', submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }, { type: 'separator' }, { role: 'toggleDevTools' }] },
     { label: 'Window', submenu: [{ role: 'minimize' }, { role: 'close' }] }

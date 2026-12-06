@@ -5354,6 +5354,123 @@ function initFirebaseAccount() {
   runAuth();
 }
 
+function initEngineeringCopilot() {
+  const modal = document.getElementById('ai-copilot-modal');
+  const openButton = document.getElementById('btn-open-ai-copilot');
+  const closeButton = document.getElementById('ai-copilot-close');
+  const statusEl = document.getElementById('ai-copilot-status');
+  const consent = document.getElementById('ai-copilot-consent');
+  const includeContext = document.getElementById('ai-copilot-include-context');
+  const log = document.getElementById('ai-copilot-log');
+  const form = document.getElementById('ai-copilot-form');
+  const input = document.getElementById('ai-copilot-input');
+  const sendButton = document.getElementById('ai-copilot-send');
+  const clearButton = document.getElementById('ai-copilot-clear');
+  if (!modal || !form) return;
+
+  const history = [];
+  const greeting = 'Hi! Ask me for help understanding antenna concepts, planning a MATLAB/CST workflow, or troubleshooting a setup. Verify any design result with your licensed solver or measurements.';
+  const addMessage = (role, text, isError = false) => {
+    const bubble = document.createElement('div');
+    bubble.className = `ai-copilot-message ${role}${isError ? ' error' : ''}`;
+    bubble.textContent = String(text);
+    log.appendChild(bubble);
+    log.scrollTop = log.scrollHeight;
+    return bubble;
+  };
+  const bridgeBase = () => MatlabLink.base !== null
+    ? MatlabLink.base
+    : (MatlabLink.sameOrigin ? '' : (MatlabLink.localUrl || BRIDGE_LOCAL_URL));
+  const refreshStatus = async () => {
+    statusEl.textContent = 'Checking the local Anteena bridge and AI key…';
+    try {
+      const response = await fetch(`${bridgeBase()}/api/ai/llm-status`, { cache: 'no-store' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'AI status check failed.');
+      statusEl.textContent = result.configured
+        ? `READY · ${result.provider} ${result.model} · API charges may apply`
+        : `NOT CONFIGURED · ${result.message}`;
+    } catch (error) {
+      statusEl.textContent = `LOCAL AI OFFLINE · ${error.message || 'Start the local bridge and try again.'}`;
+    }
+  };
+  const open = () => {
+    consent.checked = false;
+    modal.classList.remove('hidden');
+    refreshStatus();
+    input?.focus();
+  };
+  const close = () => modal.classList.add('hidden');
+  openButton?.addEventListener('click', open);
+  closeButton?.addEventListener('click', close);
+  modal.addEventListener('click', event => { if (event.target === modal) close(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.classList.contains('hidden')) close(); });
+
+  document.getElementById('ai-copilot-key-settings')?.addEventListener('click', () => {
+    close();
+    document.getElementById('btn-open-review')?.click();
+    setTimeout(() => document.getElementById('desktop-ai-settings')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+  });
+  clearButton?.addEventListener('click', () => {
+    history.length = 0;
+    log.replaceChildren();
+    addMessage('assistant', greeting);
+    input.value = '';
+    input.focus();
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question) return;
+    if (!consent.checked) {
+      statusEl.textContent = 'Check the consent box before sending this prompt to OpenAI.';
+      consent.focus();
+      return;
+    }
+    history.push({ role: 'user', content: question });
+    addMessage('user', question);
+    input.value = '';
+    sendButton.disabled = true;
+    sendButton.textContent = 'ASKING…';
+    statusEl.textContent = 'Sending this text conversation to the configured model through your local bridge…';
+    try {
+      let designContext = null;
+      if (includeContext.checked) {
+        const cfg = ANTENNA_CONFIGS[currentAntenna] || ANTENNA_CONFIGS.patch;
+        const calculations = lastSimResult || cfg.simulate(currentParams);
+        designContext = {
+          note: 'Dashboard-calculated software values only; not CST/HFSS solver output or measurement.',
+          antenna: currentAntenna,
+          antenna_name: cfg.fullName || cfg.label,
+          selected_model: currentModel,
+          parameters: { ...currentParams },
+          calculated_values: Object.fromEntries(Object.entries(calculations || {}).filter(([, value]) => typeof value === 'number' && Number.isFinite(value)))
+        };
+      }
+      const messages = history.slice(-11).map(message => ({ role: message.role, content: message.content.slice(-3000) }));
+      const response = await fetch(`${bridgeBase()}/api/ai/engineering-chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages, design_context: designContext })
+      });
+      const result = await response.json();
+      if (!response.ok || result.status !== 'ok') throw new Error(result.message || 'AI request failed.');
+      history.push({ role: 'assistant', content: result.answer });
+      addMessage('assistant', result.answer);
+      statusEl.textContent = `ANSWERED · ${result.provider} ${result.model} · Review technical guidance before use.`;
+    } catch (error) {
+      const message = error.message || 'AI request failed.';
+      addMessage('assistant', message, true);
+      statusEl.textContent = `REQUEST FAILED · ${message}`;
+    } finally {
+      sendButton.disabled = false;
+      sendButton.textContent = 'ASK AI';
+      input.focus();
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
 
   // Antenna buttons
@@ -5466,6 +5583,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Init themes & live clock
   initUploadReview();
+  initEngineeringCopilot();
   initFirebaseAccount();
   initThemeSwitcher();
   initLiveClock();

@@ -53,9 +53,10 @@
     <div class="menu-item" id="btn-open-matlab">📊 <u>M</u>ATLAB Co-Sim (F4)</div>
     <div class="menu-item" id="btn-menu-encyclopedia">📖 <u>E</u>ncyclopedia</div>
     <div class="menu-item" id="btn-open-review">🧠 <u>A</u>I Review Desk</div>
+    <div class="menu-item" id="btn-open-ai-copilot">🤖 AI Copilot</div>
     <div class="menu-item" id="btn-open-account">👤 <u>A</u>ccount / sign in</div>
     <div class="menu-item" id="btn-install-app" role="button" tabindex="0">⬇ Install web app</div>
-    <a class="menu-item" id="btn-download-desktop" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.0.0-x64.exe" target="_blank" rel="noopener">🖥 Download Windows software</a>
+    <a class="menu-item" id="btn-download-desktop" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.1.0-x64.exe" target="_blank" rel="noopener">🖥 Download Windows software</a>
     <a class="menu-item" id="btn-engineering-guide" href="guide.html">📘 CST + MATLAB field guide</a>
     <div class="menu-item dropdown-parent">
       <u>D</u>isplay Theme ▼
@@ -103,10 +104,10 @@
 
   <section class="desktop-setup-banner" aria-labelledby="desktop-setup-title">
     <div class="desktop-setup-intro">
-      <span class="desktop-setup-eyebrow">NATIVE WINDOWS SOFTWARE · VERSION 1.0.0 · x64</span>
+      <span class="desktop-setup-eyebrow">NATIVE WINDOWS SOFTWARE · VERSION 1.1.0 · x64</span>
       <h2 id="desktop-setup-title">Install Anteena Desktop</h2>
       <p>A separate Windows workstation app with its own window and bundled local bridge. Python setup is not required.</p>
-      <a class="desktop-download-cta" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.0.0-x64.exe" target="_blank" rel="noopener">
+      <a class="desktop-download-cta" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.1.0-x64.exe" target="_blank" rel="noopener">
         ⬇ Download Windows installer (.exe)
       </a>
       <p class="desktop-setup-warning">MATLAB and CST are vendor software and must be installed separately. This installer is unsigned; Windows may show a SmartScreen warning.</p>
@@ -1220,6 +1221,34 @@
             <small>Image upload to OpenAI occurs only after you enable consent. API keys stay in the local bridge environment and are never included in the page or repository.</small>
           </section>
         </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-overlay hidden" id="ai-copilot-modal" role="dialog" aria-modal="true" aria-labelledby="ai-copilot-title">
+    <section class="ai-copilot-window">
+      <header class="notepad-titlebar">
+        <div class="notepad-title" id="ai-copilot-title">🤖 ANTEENA ENGINEERING COPILOT</div>
+        <button class="os-btn-close" id="ai-copilot-close" aria-label="Close">✕</button>
+      </header>
+      <div class="ai-copilot-body">
+        <p class="ai-copilot-intro">Ask antenna, RF, MATLAB, or CST questions. Real model answers use your OpenAI API account through the local bridge; this is not the private assistant session you're chatting with now. API charges may apply.</p>
+        <div class="ai-copilot-toolbar">
+          <div id="ai-copilot-status" role="status">Checking local AI configuration…</div>
+          <button class="tactile-btn" id="ai-copilot-key-settings" type="button">OPEN KEY SETTINGS</button>
+        </div>
+        <label class="ai-copilot-consent"><input type="checkbox" id="ai-copilot-consent"> I agree to send my question and recent chat messages to OpenAI via the local bridge when I press ASK. No images or files are sent by this copilot.</label>
+        <label class="ai-copilot-context"><input type="checkbox" id="ai-copilot-include-context"> Include current antenna, parameters, selected model, and dashboard-calculated values (not CST measurements).</label>
+        <div class="ai-copilot-log" id="ai-copilot-log" role="log" aria-live="polite" aria-relevant="additions">
+          <div class="ai-copilot-message assistant">Hi! Ask me for help understanding antenna concepts, planning a MATLAB/CST workflow, or troubleshooting a setup. Verify any design result with your licensed solver or measurements.</div>
+        </div>
+        <form class="ai-copilot-compose" id="ai-copilot-form">
+          <label class="sr-only" for="ai-copilot-input">Your engineering question</label>
+          <textarea id="ai-copilot-input" rows="3" maxlength="3000" placeholder="Example: What should I check if my patch antenna S11 dip moved after changing substrate thickness?" required></textarea>
+          <button class="tactile-btn" id="ai-copilot-send" type="submit">ASK AI</button>
+          <button class="tactile-btn" id="ai-copilot-clear" type="button">CLEAR</button>
+        </form>
+        <small class="ai-copilot-footnote">Key setup: desktop users can save it in AI Review Desk using Windows secure storage. Browser/local-bridge users set OPENAI_API_KEY before starting the bridge. Never put a key in chat or website source. <a href="guide.html">Engineering guide</a>.</small>
       </div>
     </section>
   </div>

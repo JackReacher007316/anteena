@@ -78,6 +78,7 @@ jobs:
           node tests/test_desktop_config.js
           node tests/test_pwa.js
           node tests/test_reference_curves.js
+          python -m unittest discover -s tests -p test_bridge_server.py
       - name: Build Anteena Windows installer
         shell: pwsh
         run: |
@@ -103,10 +104,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $asset = 'release/Anteena-Setup-1.0.0-x64.exe'
-          gh release view v1.0.0 --repo $env:GITHUB_REPOSITORY *> $null
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$version"
+          $asset = "release/Anteena-Setup-$version-x64.exe"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload v1.0.0 $asset --repo $env:GITHUB_REPOSITORY --clobber
+            gh release upload $tag $asset --repo $env:GITHUB_REPOSITORY --clobber
           } else {
-            gh release create v1.0.0 $asset --repo $env:GITHUB_REPOSITORY --title 'Anteena 1.0.0' --notes 'Native Windows desktop installer for Anteena Antenna Workstation.' --latest
+            gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "Anteena $version" --notes 'Native Windows desktop installer for Anteena Antenna Workstation.' --latest
           }

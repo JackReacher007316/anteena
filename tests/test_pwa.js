@@ -19,6 +19,10 @@ for (const file of ['index.html', 'guide.html', 'app.js', 'style.css', 'referenc
 }
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
+assert.match(html, /AI Copilot/);
+const serviceWorker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v4`;/);
+assert.match(serviceWorker, /'\.\/guide\.html'/);
 assert.match(html, /id="btn-install-app"/);
 assert.match(html, /src="pwa\.js"/);
 console.log('PWA manifest, icons, and shell tests passed.');
