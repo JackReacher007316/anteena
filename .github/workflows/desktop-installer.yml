@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows-installer:
@@ -97,3 +97,16 @@ jobs:
           path: release/Anteena-Setup-*-x64.exe
           if-no-files-found: error
           retention-days: 30
+      - name: Publish the Windows installer release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/arena/000da5f3-anteena'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $asset = 'release/Anteena-Setup-1.0.0-x64.exe'
+          gh release view v1.0.0 --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload v1.0.0 $asset --repo $env:GITHUB_REPOSITORY --clobber
+          } else {
+            gh release create v1.0.0 $asset --repo $env:GITHUB_REPOSITORY --title 'Anteena 1.0.0' --notes 'Native Windows desktop installer for Anteena Antenna Workstation.' --latest
+          }
