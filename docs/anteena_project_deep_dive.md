@@ -196,6 +196,36 @@ Choose **RE-CALCULATE** or press **Enter** after parameter edits if the page doe
 
 The optimizer calls the current topology’s local simulation/calculation function. It is not an NSGA-II or Nelder–Mead solver merely because a label says so, and it does not ask CST to solve the candidate. Treat it as a dashboard-side search/illustration until the actual implementation and outputs are validated for your engineering use.
 
+<!-- pagebreak -->
+
+### Worked example: rectangular patch around 2.45 GHz
+
+The figure below is a capture from the running local dashboard using the **PATCH** topology and its displayed default geometry. Numbered callouts identify the controls and outputs used in this walkthrough. The screen uses the dashboard’s own calculator and visualization; the “MEASURED EM RESPONSE” heading is a UI label, not evidence that an instrument or CST solver measured these values.
+
+![Running Anteena dashboard with one patch-antenna design selected and annotated controls](images/anteena-dashboard-patch-annotated.png)
+
+**Design values visible in this snapshot:** patch length L = 29.4 mm; patch width W = 38 mm; substrate height H = 1.6 mm; relative permittivity εr = 4.4. The chart marker is near 2.405 GHz at about −24.27 dB. The dashboard readouts in this capture show approximately −24.56 dB minimum S11, 6.58 dBi boresight gain, and 0.031 GHz bandwidth. These are a single dashboard-calculation snapshot, may vary slightly on recalculation, and are not CST or measured results.
+
+| Callout | Where to look | What to do |
+|---|---|---|
+| 1 | Left topology selector | Confirm PATCH is selected; searching and category filters can find other families. |
+| 2 | Geometry parameter rack | Note units and current L, W, H, and εr; change one parameter at a time and keep a record. |
+| 3 | S11 chart | Inspect the plotted dip and frequency marker; verify its meaning using solver-exported S-parameters before making claims. |
+| 4 | Response readouts | Read the current S11, gain, bandwidth and other outputs as dashboard values only. |
+| 5 | MATLAB VERIFY / CST MACRO controls | MATLAB checks software-level agreement; the macro action provides a template. Neither alone means a live full-wave solve has finished. |
+
+**How to reproduce the example:**
+
+1. Open the dashboard and choose **01 · PATCH** in the left topology list.
+2. Confirm the displayed parameter values and units. If you change frequency/material assumptions, record the new values.
+3. Press **RE-CALCULATE (ENTER)**. Wait for the S11-like curve, 3D view, and readouts to refresh.
+4. Record the full geometry and all displayed assumptions. Use the chart/readouts only to understand how this dashboard responds to the chosen input.
+5. Click **MATLAB VERIFY** only after MATLAB live link is connected. Read the PASS/FAIL checks as a comparison of implementations.
+6. For physical validation, open a copy of your CST project, set the exact geometry/material/feed/port/boundary conditions, run the licensed solver, inspect convergence and export S11/far-field data.
+7. Compare the solver output against the dashboard candidate at the same frequency and with the same metric definitions. Keep the CST project and raw data with your notes.
+
+The S11 dip and numerical cards make an example easier to explore, but the acceptance decision belongs to the verified CST model or suitable measurement—not the dashboard screenshot.
+
 ## 6. Generator, optimizer, and report/paper tools
 
 ### 3D Generator: parametric mode
