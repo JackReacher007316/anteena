@@ -244,6 +244,16 @@ The S11 dip and numerical cards make an example easier to explore, but the accep
 8. Use **COPY DESIGN SPECS** or **EXPORT SPEC SHEET (.MD)** to save a record. Use **LOAD INTO CAD WORKSTATION** only to transfer parameters to the dashboard; it does not export a solver-validated CAD model.
 9. For a physical design, adapt and run the macro in a copy of a CST project, then inspect the geometry and solver settings.
 
+**Generator screen examples (running local dashboard, one patch design):**
+
+![Anteena Generator showing a generated FR-4 rectangular patch at 2.45 GHz](images/anteena-generator-patch.png)
+
+The screenshot shows a requested 2.45 GHz patch on FR-4 (εr = 4.4), H = 1.6 mm. The local synthesizer displays L = 28.8 mm and W = 37.2 mm and renders a 3D patch/lobe. These are candidate dimensions and dashboard-generated visuals; no CST solve is implied. Change a value, regenerate, and confirm what the tool outputs before carrying the values into CST.
+
+![Generated patch CST macro template in Anteena Generator](images/anteena-generator-cst-macro.png)
+
+The CST Macro Code tab exposes a generated VBA template with parameter declarations, a basic substrate/patch geometry, and frequency range. Treat it as a starting macro: review the full code, correct project-specific units/materials/feed/ports/boundaries and validate geometry in a copied CST project before running a solver.
+
 ### Generator: requirements-prompt mode
 
 1. Switch to **AI Requirements Prompt**.
@@ -251,6 +261,8 @@ The S11 dip and numerical cards make an example easier to explore, but the accep
 3. A preset prompt can help populate a starting brief, but inspect and edit it.
 4. Generate and inspect the resulting suggested specification. It is a locally generated rule/template response, not a provider LLM inference unless explicitly connected in a way shown by the UI; the Copilot is a separate feature.
 5. Treat the output as a concept draft. Check dimensions and performance in a real solver.
+
+<!-- pagebreak -->
 
 ### Research paper studio
 
@@ -273,6 +285,10 @@ The S11 dip and numerical cards make an example easier to explore, but the accep
 6. Read the report’s identified content, extracted data, limitations and next-step suggestions. Confirm every extracted value against the original source.
 7. If you provided a CSV sweep, confirm its columns, units and frequency range; the chart should be treated as the supplied data, not an independent simulation.
 8. Download the Markdown report or type-detection JavaScript if needed.
+
+![Anteena AI Review Desk with optional CST image, notes, and analysis controls](images/anteena-review-desk-screen.png)
+
+This capture shows the Review Desk before a file is selected. The upload box accepts image, DOCX, source/text and CSV inputs; the left-side reference graph settings ask for an antenna label and center frequency. The screenshot is a UI guide only, not an example analysis output. Use **ANALYZE DESIGN & GENERATE GRAPH** after choosing your own file.
 
 Document/text/image processing is not equivalent to solver analysis. A filename/keyword type guess does not read electromagnetic geometry. A geometry photograph alone cannot reveal reliable S11, gain, efficiency or bandwidth. DOCX extraction relies on a browser library and supported content. Uploaded binaries are not automatically executed.
 
@@ -305,6 +321,10 @@ Copilot is a provider API integration, not the AI session that created this guid
 7. Ask focused questions (e.g. “List checks to diagnose a shifted patch resonance; separate substrate effects from feed/port causes”). Verify all suggested calculations and code independently.
 8. Use **CLEAR** to remove the visible conversation. Avoid entering confidential designs, personal data, credentials or proprietary content unless allowed by your organization and provider terms.
 
+![Anteena Engineering Copilot consent and optional design-context controls](images/anteena-ai-copilot-consent.png)
+
+The capture shows the per-session consent checkbox unchecked, the optional dashboard-context checkbox unchecked, and the provider status as not configured. No question was sent. On desktop, configure the key securely in Review Desk first; then intentionally enable consent and submit only content you approve sending to OpenAI.
+
 ### Browser/source-bridge setup
 
 The hosted site has no shared provider key. Set `OPENAI_API_KEY` or `ANTENNA_OPENAI_API_KEY` in the environment of the local bridge process before starting it, then restart the bridge. Do not place the key in website JavaScript, a URL, repository file, or chat. API model access, terms, quotas and costs are managed by the provider account.
@@ -322,6 +342,10 @@ Copilot only sends text (plus optional dashboard context) after explicit consent
 5. MATLAB should open the `live_verify` window. Change a topology or parameter in the dashboard and watch the received-input sequence and verification table update.
 6. Expand the MATLAB Co-Sim panel to inspect the latest status/checks. A PASS means implemented equations matched within their stated tolerance—not that CST or a measurement was used.
 7. Close/hide the verification window as needed. Closing its window may leave the live timer running; use `live_verify stop` in MATLAB to stop it. Quit Anteena when done to stop its owned bridge.
+
+![MATLAB Co-Simulation panel showing the connect action and current disconnected status](images/anteena-matlab-cosim-panel.png)
+
+This screenshot is from the running dashboard with the bridge available but MATLAB absent: the panel explicitly says **NOT CONNECTED** and prompts the user to run `live_verify`. Use it to find the connect action and understand where status/checks appear—not as evidence that a MATLAB session successfully connected. The panel also contains promotional/demo text; read the actual current PASS/FAIL report and validate any speed or accuracy claim independently.
 
 ### Hosted website or local source browser
 
