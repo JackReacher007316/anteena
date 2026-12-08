@@ -5053,6 +5053,7 @@ function initUploadReview() {
     const goal=document.getElementById('review-goal').value.trim();
     if(!goal && !selectedFiles.length){summary.innerHTML='<span class="review-badge">UPLOAD DESIGN</span><span>Choose an antenna image, Word/code file, or add a short design note.</span>';return;}
     const button=document.getElementById('review-run'); button.disabled=true; button.textContent='ANALYZING DESIGN…';
+    latestReviewContext=null;
     summary.innerHTML='<span class="review-badge">ANALYZING</span><span>Reviewing your custom design and extracting available measurements…</span>';
     try {
       const contents=await Promise.all(selectedFiles.map(async file=>({file,...await readFile(file)})));
@@ -5127,7 +5128,8 @@ function initUploadReview() {
       const textChecks=checks.map(x=>`- [${x.ok?'x':' '}] ${x.title}: ${x.detail}`).join('\n');
       latestMarkdown=`# ${verdict}\n\n## Antenna type identification\n${classification.label} (${Math.round(classification.confidence*100)}% heuristic keyword score)\nEvidence: ${classification.source||'none'}\n\n## User requirements\n${goal}\n\n## Uploaded files\n${selectedFiles.map(f=>`- ${f.name} (${(f.size/1024).toFixed(1)} KB)`).join('\n')||'- None'}\n\n## Findings\n${textChecks}\n\n## Extracted evidence\n${values.map(([k,v])=>`- ${k}: ${v}`).join('\n')||'- No numeric measurement extracted'}\n\n## Reference graphs\n${referenceCurves?`Illustrative only for ${referenceCurves.antennaType} at ${referenceCurves.centerFrequencyGHz.toFixed(4)} GHz. These templates are not measurements, image digitization, or CST/HFSS results. ${referenceCurves.disclaimer}`:trace?'Uploaded CSV sweep plotted as supplied.':referenceCurveMessage||'No RF curve generated from the image.'}\n\n## Scope\nAny antenna type accepted. No image-based EM solver is claimed. Upload CST/VNA sweep data for actual response; run CST full-wave analysis to validate geometry.\n`;
       download.disabled=false; codeDownload.disabled=false;
-    } catch(err){summary.innerHTML='<span class="review-badge">ERROR</span><span>Unable to complete the review.</span>';reportEl.textContent=err.message||'Analysis failed.';}
+      return true;
+    } catch(err){summary.innerHTML='<span class="review-badge">ERROR</span><span>Unable to complete the review.</span>';reportEl.textContent=err.message||'Analysis failed.';return false;}
     finally{button.disabled=false;button.textContent='⚡ ANALYZE DESIGN & GENERATE GRAPH';}
   };
   const chatLog=document.getElementById('review-chat-log'), chatInput=document.getElementById('review-chat-input');
@@ -5237,6 +5239,19 @@ function initUploadReview() {
     setTimeout(()=>addChat('agent',`LOCAL RULE-BASED HELP (not a generative AI model): ${answerQuestion(q)}`),120);
   };
   document.getElementById('review-chat-send')?.addEventListener('click',sendChat);
+  const visionScanButton=document.getElementById('review-vision-scan');
+  visionScanButton?.addEventListener('click',async()=>{
+    if(!selectedFiles.some(file=>isTrainableImage(file))){addChat('agent','Add at least one supported antenna/CST image first.');return;}
+    if(!realAiConsent?.checked){addChat('agent','To send images for vision analysis, enable the explicit consent checkbox above, then click SCAN again.');realAiConsent?.focus();return;}
+    visionScanButton.disabled=true;visionScanButton.textContent='SCANNING IMAGES…';
+    try{
+      const reviewSucceeded=await run();
+      if(!reviewSucceeded)throw new Error('The local pre-review failed; correct the upload and try again.');
+      await askRealAntennaAi('Analyze all attached antenna/CST images together. Identify visible geometry and plot evidence, extract only legible metrics, render graph traces only when they can be traced from uploaded plots, and give conservative engineering suggestions plus concrete CST validation steps. Never infer simulated RF performance from geometry alone.');
+    }
+    catch(error){addChat('agent',`VISION SCAN UNAVAILABLE: ${error.message||'Request failed.'} Configure the local bridge and OpenAI API key, or upload CST/VNA sweep CSV for actual graph data.`);}
+    finally{visionScanButton.disabled=false;visionScanButton.textContent='🔎 SCAN SELECTED IMAGES WITH VISION AI';}
+  });
   chatInput?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat();}});
   document.getElementById('review-run')?.addEventListener('click',run);
   download.addEventListener('click',()=>{if(!latestMarkdown)return;const u=URL.createObjectURL(new Blob([latestMarkdown],{type:'text/markdown'}));const a=document.createElement('a');a.href=u;a.download='anteena-custom-review.md';a.click();URL.revokeObjectURL(u);});
