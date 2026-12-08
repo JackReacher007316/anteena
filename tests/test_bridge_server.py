@@ -227,6 +227,33 @@ class BridgeTestCase(unittest.TestCase):
         self.assertEqual(request_body["messages"][1]["content"][1]["image_url"]["url"], image_data_url)
         self.assertEqual(request.get_header("Authorization"), "Bearer unit-test-secret")
 
+    def test_real_ai_accepts_up_to_four_images_and_forwards_them_all(self):
+        analysis = {
+            "input_category": "combined", "antenna_identification": {},
+            "extracted_metrics": {}, "graphs_to_render": [],
+            "engineering_suggestions": [], "cst_next_steps": [],
+        }
+        provider_reply = {"choices": [{"message": {"content": json.dumps(analysis)}}]}
+        image_urls = ["data:image/png;base64,aGVsbG8=", "data:image/jpeg;base64,d29ybGQ="]
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "unit-test-secret"}, clear=True):
+            with patch.object(bridge_server, "urlopen", return_value=io.BytesIO(json.dumps(provider_reply).encode("utf-8"))) as mocked:
+                code, result = self.post("/api/ai/vision-chat", {
+                    "question": "Compare geometry and CST plot", "image_data_urls": image_urls,
+                })
+        self.assertEqual(code, 200)
+        self.assertEqual(result["status"], "ok")
+        request_body = json.loads(mocked.call_args.args[0].data.decode("utf-8"))
+        content = request_body["messages"][1]["content"]
+        self.assertEqual([part["image_url"]["url"] for part in content[1:]], image_urls)
+
+    def test_real_ai_rejects_more_than_four_images(self):
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "unit-test-secret"}, clear=True):
+            code, result = self.post("/api/ai/vision-chat", {
+                "question": "Review", "image_data_urls": ["data:image/png;base64,aGVsbG8="] * 5,
+            })
+        self.assertEqual(code, 400)
+        self.assertIn("at most four", result["message"])
+
     def test_local_image_classifier_requires_a_trained_model(self):
         code, result = self.post("/api/ai/classify", raw=b"not-a-real-image", content_type="image/png")
         self.assertEqual(code, 503)

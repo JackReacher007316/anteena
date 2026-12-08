@@ -5158,7 +5158,7 @@ function initUploadReview() {
       const sets=Array.isArray(graph.datasets)?graph.datasets.slice(0,4).map(set=>({label:String(set.label||`Dataset ${index+1}`),points:(Array.isArray(set.points)?set.points:[]).slice(0,150).map(point=>({x:Number(point.x),y:Number(point.y)})).filter(point=>Number.isFinite(point.x)&&Number.isFinite(point.y))})).filter(set=>set.points.length>=2):[];
       if(!sets.length||!['line','polar'].includes(graph.chart_type))return;
       const wrapper=document.createElement('div'),title=document.createElement('div'),svg=makeSvg('svg',{viewBox:graph.chart_type==='polar'?'0 0 360 300':'0 0 760 280',role:'img'});
-      title.className='review-chart-title';title.textContent=`REAL AI GRAPH · ${String(graph.title||graph.chart_type)}${graph.is_estimated?' · ESTIMATED':''}`;
+      title.className='review-chart-title';title.textContent=`VISION AI · MODEL-RENDERED ${String(graph.title||graph.chart_type)}${graph.is_estimated?' · ESTIMATED':''}`;
       svg.setAttribute('aria-label',String(graph.title||'AI-generated antenna graph'));
       if(graph.chart_type==='line'){
         const W=760,H=280,L=62,R=18,T=28,B=42,all=sets.flatMap(set=>set.points);
@@ -5178,7 +5178,7 @@ function initUploadReview() {
         addSvgText(svg,graph.x_label||'Angle (degrees)',180,288);addSvgText(svg,graph.y_label||'Normalized level',180,14);
       }
       wrapper.append(title,svg);
-      if(graph.is_estimated){const note=document.createElement('small');note.className='review-empty';note.textContent='The model marked this graph as estimated. It is not measured or solver-verified.';wrapper.appendChild(note);}
+      {const note=document.createElement('small');note.className='review-empty';note.textContent=graph.is_estimated?'Model-marked estimated. Unverified illustration; not measured or solver output.':'Model-rendered from the provided evidence, but not independently validated. Compare with the original CST/VNA plot or sweep; this is not solver output.';wrapper.appendChild(note);}
       aiContainer.appendChild(wrapper);
     });
     if(aiContainer.children.length)charts.appendChild(aiContainer);
@@ -5187,7 +5187,9 @@ function initUploadReview() {
   const askRealAntennaAi=async question=>{
     const status=await getRealAiStatus();
     if(!status.configured)throw new Error(status.message||'Real AI is not configured on the local bridge.');
-    const image=selectedFiles.find(isTrainableImage)||null;
+    const imageFiles=selectedFiles.filter(file=>isTrainableImage(file)&&/^image\/(png|jpeg|webp|gif)$/i.test(file.type||''));
+    if(imageFiles.length>4)throw new Error('Select at most four supported images for one vision review.');
+    if(imageFiles.reduce((total,file)=>total+file.size,0)>12*1024*1024)throw new Error('The combined image upload must not exceed 12 MB.');
     const context=latestReviewContext?{
       notes:latestReviewContext.goal,
       files:latestReviewContext.files,
@@ -5197,12 +5199,26 @@ function initUploadReview() {
       reference_curve_status:latestReviewContext.referenceCurves?'estimated generic template only; not a CST result':null
     }:{notes:document.getElementById('review-goal').value.trim(),files:selectedFiles.map(file=>file.name)};
     const requestBody={question,context};
-    if(image)requestBody.image_data_url=await fileToDataUrl(image);
+    if(imageFiles.length){requestBody.image_data_urls=await Promise.all(imageFiles.map(file=>fileToDataUrl(file)));}
     const response=await fetch(bridgeUrl('/api/ai/vision-chat'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(requestBody)});
     const result=await response.json();
     if(!response.ok||result.status!=='ok')throw new Error(result.message||'Real antenna AI request failed.');
     if(latestReviewContext)latestReviewContext.realAiAnalysis=result.analysis;
+    renderRealAiGraphs(result.analysis);
+    const suggestions=Array.isArray(result.analysis.engineering_suggestions)?result.analysis.engineering_suggestions:[];
+    reportEl.querySelector('[data-real-ai-recommendations]')?.remove();
+    if(suggestions.length){
+      const section=document.createElement('section');section.dataset.realAiRecommendations='true';
+      const heading=document.createElement('h4');heading.textContent='Vision AI engineering suggestions';section.appendChild(heading);
+      const list=document.createElement('ul');
+      suggestions.slice(0,12).forEach(item=>{const li=document.createElement('li');const issue=String(item.issue_detected||'Review item');const action=String(item.recommended_action||'');const parameter=String(item.parameter_to_tune||'');const impact=String(item.expected_impact||'');li.textContent=`${item.priority||'Review'} · ${issue}${parameter?` — tune ${parameter}`:''}${action?`: ${action}`:''}${impact?` Expected impact: ${impact}`:''}`;list.appendChild(li);});
+      section.appendChild(list);
+      const note=document.createElement('small');note.textContent='Suggestions are visual/model inferences, not validated design changes. Verify with CST or measured sweep data.';section.appendChild(note);reportEl.prepend(section);
+    }
     const pretty=JSON.stringify(result.analysis,null,2);
+    const aiMarkdown=`\n\n## Vision AI review (${result.provider} ${result.model})\n\nInput category: ${result.analysis.input_category||'unknown'}\n\n### Extracted metrics (model-reported; verify against source plots)\n${Object.entries(result.analysis.extracted_metrics||{}).map(([key,value])=>`- ${key}: ${value==null?'not extracted':Array.isArray(value)?value.join(', '):value}`).join('\n')||'- None'}\n\n### Engineering suggestions (unvalidated)\n${suggestions.map(item=>`- **${item.priority||'Review'} — ${item.issue_detected||'Review item'}**${item.parameter_to_tune?` (tune ${item.parameter_to_tune})`:''}: ${item.recommended_action||'No action stated'}${item.expected_impact?` Expected impact: ${item.expected_impact}`:''}`).join('\n')||'- None'}\n\n### CST next steps\n${(Array.isArray(result.analysis.cst_next_steps)?result.analysis.cst_next_steps:[]).map(item=>`- ${item}`).join('\n')||'- Verify design in CST.'}\n\nAI graph point data is shown in the Review Desk. Graphs marked estimated are not solver results.\n`;
+    latestMarkdown+=aiMarkdown;
+    download.disabled=false;
     addChat('agent',`REAL MODEL · ${result.provider} ${result.model}\n${pretty}`);
     const old=reportEl.querySelector('[data-real-ai-analysis]');old?.remove();
     const details=document.createElement('details');details.dataset.realAiAnalysis='true';

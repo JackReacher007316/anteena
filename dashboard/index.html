@@ -1163,7 +1163,7 @@
       </header>
       <div class="review-intro">
         <strong>Upload an antenna design and click once to analyze it and generate graphs.</strong>
-        <span>Any antenna type is accepted. Windows users can install the full Anteena desktop workstation from the menu; the browser version remains available here. CST geometry images can also get clearly labeled illustrative S11 and polar reference graphs when you provide the antenna type and center frequency.</span>
+        <span>Upload up to four related views together (for example, geometry plus CST field and result plots); the optional vision service compares all supported images. Geometry alone cannot establish RF performance. Reference curves are illustrative, while model suggestions and digitized chart traces must be checked against the original CST/VNA evidence.</span>
       </div>
       <div class="review-grid">
         <div class="review-inputs">
@@ -1179,7 +1179,7 @@
           <label class="review-label">Upload design image, Word document, or code</label>
           <label class="review-drop" id="review-drop" for="review-files">
             <span class="review-drop-icon">⇧</span><strong>Upload antenna design — click or drop here</strong>
-            <small>Images: PNG/JPG/WebP · Word: DOCX · Code/text/data: .m .py .js .c .cpp .bas .vba .txt .md .csv</small>
+            <small>Images: PNG/JPG/WebP/GIF (up to 4 sent together to vision AI; 12 MB combined) · Word: DOCX · Code/text/data: .m .py .js .c .cpp .bas .vba .txt .md .csv</small>
           </label>
           <input id="review-files" type="file" multiple accept="image/*,.docx,.doc,.txt,.md,.py,.m,.js,.ts,.c,.cpp,.h,.bas,.vba,.json,.html,.css,.csv" hidden />
           <div id="review-file-list" class="review-file-list"><span class="review-empty">No files added yet.</span></div>
@@ -1198,7 +1198,7 @@
           <button class="tactile-btn" id="review-download-classifier" disabled>⌘ DOWNLOAD TYPE-DETECTION CODE (.JS)</button>
           <section class="review-trained-model" aria-label="Trained antenna image AI">
             <div class="review-agent-title">🧠 TRAINED IMAGE MODEL</div>
-            <p id="review-model-status">A supervised model runs privately on your PC through the Anteena bridge. It needs labeled antenna images before it can classify designs.</p>
+            <p id="review-model-status">This is a separate supervised antenna-type image classifier (not the vision assistant and not an RF-performance predictor). It runs privately on your PC and needs correctly labeled antenna images before it can classify designs. It cannot learn CST S11/gain from type labels.</p>
             <button class="tactile-btn" id="review-trained-classify" type="button" disabled>CLASSIFY IMAGE WITH TRAINED MODEL</button>
             <label class="review-label" for="review-label-type">Help train it: confirm the correct type for this image</label>
             <div class="review-chat-compose"><input id="review-label-type" type="text" maxlength="48" placeholder="Enter any antenna type, e.g. patch, Yagi, spiral" aria-label="Correct antenna type label"><button class="tactile-btn" id="review-save-example" type="button" disabled>SAVE EXAMPLE</button></div>
