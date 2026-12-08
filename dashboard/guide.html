@@ -67,7 +67,7 @@
     <a class="brand" href="./index.html">ANTEENA · FIELD GUIDE</a>
     <div class="top-actions">
       <a class="button secondary" href="./index.html">Back to workstation</a>
-      <a class="button" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.0.0-x64.exe" target="_blank" rel="noopener">Download Windows app</a>
+      <a class="button" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.1.0-x64.exe" target="_blank" rel="noopener">Download Windows app</a>
     </div>
   </header>
   <div class="wrap">
@@ -86,9 +86,10 @@
         <a href="#cst">4 · CST workflow</a>
         <a href="#rf-tips">5 · RF plots & design tips</a>
         <a href="#data-models">6 · Data & model limits</a>
-        <a href="#troubleshooting">7 · Troubleshooting</a>
-        <a href="#privacy">8 · Privacy & local data</a>
-        <a href="#files">9 · Handy files & commands</a>
+        <a href="#ai-copilot">7 · AI Copilot</a>
+        <a href="#troubleshooting">8 · Troubleshooting</a>
+        <a href="#privacy">9 · Privacy & local data</a>
+        <a href="#files">10 · Handy files & commands</a>
       </nav>
       <main>
         <section class="guide-section" id="overview">
@@ -103,10 +104,10 @@
         </section>
 
         <section class="guide-section" id="install">
-          <span class="pill">WINDOWS x64 · v1.0.0</span>
+          <span class="pill">WINDOWS x64 · v1.1.0</span>
           <h2>2. Install Anteena Desktop</h2>
           <ol class="steps">
-            <li>Download the <a href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.0.0-x64.exe" target="_blank" rel="noopener">Anteena Windows installer</a> from the official GitHub Release.</li>
+            <li>Download the <a href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.1.0-x64.exe" target="_blank" rel="noopener">Anteena Windows installer</a> from the official GitHub Release.</li>
             <li>Run the setup wizard. Choose an install folder if you want, finish setup, then open Anteena from the desktop shortcut or Start menu.</li>
             <li>The app starts its local bridge automatically and opens the dashboard in a native application window. Keep the app open while using MATLAB live link features.</li>
           </ol>
@@ -207,9 +208,22 @@ xlabel('Frequency (GHz)'); ylabel('S_{11} (dB)'); grid on</code></pre>
           <div class="notice"><strong>Engineering decision:</strong> use CST/HFSS or measurement data for final validation before fabrication, safety review, or publication. Do not cite illustrative curves or generated benchmark cards as experimental results.</div>
         </section>
 
+        <section class="guide-section" id="ai-copilot">
+          <span class="pill">OPTIONAL · REAL MODEL API</span>
+          <h2>7. Anteena Engineering AI Copilot</h2>
+          <p>Open <strong>AI Copilot</strong> from the dashboard menu or press <strong>Ctrl+4</strong> in Anteena Desktop. Ask free-text questions about antenna/RF concepts, MATLAB, CST workflows, or troubleshooting. It calls the configured OpenAI model through the PC's local bridge; it is not this chat session or a model bundled inside the installer.</p>
+          <ol class="steps">
+            <li>In Anteena Desktop, open <strong>AI Review Desk</strong> and save your OpenAI API key in its secure key settings. Electron encrypts the saved key using Windows-backed secure storage; it is never shown again in the page.</li>
+            <li>Open <strong>AI Copilot</strong>, read the data-sharing note, check the consent box, then submit your question. A request is made only when you press <strong>ASK AI</strong>.</li>
+            <li>Optionally check <strong>Include current antenna context</strong> to send the selected topology, parameters, model label, and dashboard-calculated numbers. Those numbers are labeled as calculations, not solver measurements.</li>
+          </ol>
+          <p>For a source/browser bridge, set <code>OPENAI_API_KEY</code> or <code>ANTENNA_OPENAI_API_KEY</code> in the local environment before starting the bridge. The static website has no shared provider key. API access, model availability, and billing are controlled by your OpenAI account.</p>
+          <div class="tip"><strong>Privacy boundary:</strong> the Copilot sends text and, only when selected, a small design snapshot. It never sends images or files. The separate Review Desk vision feature has its own explicit image-consent control. The Copilot does not execute MATLAB code, launch CST, or start a solver on the model's behalf.</div>
+        </section>
+
         <section class="guide-section" id="troubleshooting">
           <span class="pill">QUICK FIXES</span>
-          <h2>7. Troubleshooting</h2>
+          <h2>8. Troubleshooting</h2>
           <table>
             <thead><tr><th>Symptom</th><th>Try this</th></tr></thead>
             <tbody>
@@ -219,6 +233,7 @@ xlabel('Frequency (GHz)'); ylabel('S_{11} (dB)'); grid on</code></pre>
               <tr><td>CST COM connection is false</td><td>Run MATLAB on Windows; start and license CST first; open a 3D Microwave Studio project; verify CST's automation server is available. A mock/fallback response is not a live CST result.</td></tr>
               <tr><td>S11 export is empty</td><td>Run a CST solver that creates <code>S1,1</code>, confirm the result-tree path and frequency units, then export again.</td></tr>
               <tr><td>Results look too smooth or identical</td><td>Check whether the view is an illustrative template, a formula-based dashboard result, or actual CST-exported data. Only the last is a solver result; retain its project and settings.</td></tr>
+              <tr><td>AI Copilot says not configured</td><td>On desktop, save an API key in AI Review Desk → secure key settings. For a source/browser bridge, set OPENAI_API_KEY before starting the local bridge. Check your provider quota and model access.</td></tr>
               <tr><td>Setup installer displays a warning</td><td>The installer is unsigned. Confirm you obtained it from the official GitHub Release; do not install software from an unexpected mirror.</td></tr>
             </tbody>
           </table>
@@ -226,7 +241,7 @@ xlabel('Frequency (GHz)'); ylabel('S_{11} (dB)'); grid on</code></pre>
 
         <section class="guide-section" id="privacy">
           <span class="pill">LOCAL-FIRST</span>
-          <h2>8. Privacy, API keys, and local data</h2>
+          <h2>9. Privacy, API keys, and local data</h2>
           <ul class="checklist">
             <li>The desktop bridge and user datasets/models run on your own PC. Desktop user data is kept in the current Windows user profile.</li>
             <li>An optional OpenAI key saved from the desktop app is encrypted with Windows-backed secure storage and sent only to the local bridge when configured.</li>
@@ -238,7 +253,7 @@ xlabel('Frequency (GHz)'); ylabel('S_{11} (dB)'); grid on</code></pre>
 
         <section class="guide-section" id="files">
           <span class="pill">SOURCE MAP</span>
-          <h2>9. Handy files and commands</h2>
+          <h2>10. Handy files and commands</h2>
           <table>
             <thead><tr><th>Path / command</th><th>Purpose</th></tr></thead>
             <tbody>

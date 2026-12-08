@@ -142,7 +142,7 @@ The desktop app includes an optional OpenAI API key field in the Review Desk. Wh
 
 See the live [Anteena Engineering Field Guide](https://jackreacher007316.github.io/anteena/dashboard/guide.html) for installation, MATLAB/CST workflows, tips, and troubleshooting.
 
-**[Download Anteena Setup 1.0.0 for Windows x64](https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.0.0-x64.exe)**, or use **Download Windows software** in the website menu. Run the downloaded setup, choose an install folder if desired, finish the wizard, then launch **Anteena** from the desktop or Start menu. The installer includes the application and its local bridge; a separate Python installation is not required. Your local datasets and trained models stay in your Windows user profile.
+**[Download Anteena Setup 1.1.0 for Windows x64](https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.1.0-x64.exe)**, or use **Download Windows software** in the website menu. Run the downloaded setup, choose an install folder if desired, finish the wizard, then launch **Anteena** from the desktop or Start menu. The installer includes the application and its local bridge; a separate Python installation is not required. Your local datasets and trained models stay in your Windows user profile.
 
 This is a Windows x64 installer. It is unsigned, so Windows SmartScreen may show an unknown-publisher warning; only continue if you trust the download and release source. MATLAB and CST are proprietary vendor applications and are **not** included. Install and activate MATLAB separately on the same PC before connecting it.
 
@@ -157,9 +157,11 @@ If MATLAB is installed outside the standard location and is not detected, define
 
 For browser-only use, MATLAB still needs a local bridge on that PC. Follow the **MATLAB Co-Sim (F4)** panel in the dashboard for its one-time connector setup. Mobile browsers can install the hosted Progressive Web App, but the native `.exe` is Windows x64 only.
 
-## Optional real multimodal AI (OpenAI)
+## Optional real AI copilot and vision review (OpenAI)
 
-The Review Desk can send a user question, review context, and—only after the user checks the explicit consent box—the selected image to OpenAI's vision-capable `gpt-4o-mini` model. This is a genuine hosted model call, not the local keyword helper. The API key stays in the environment of the local bridge process and is never embedded in the website or returned by the status endpoint. Each provider request may incur charges and is subject to OpenAI's service/data terms.
+The dashboard's **AI Copilot** provides text chat for antenna/RF, MATLAB, CST workflow, and troubleshooting questions. In desktop version 1.1.0 it is available from the dashboard menu or `Ctrl+4`. When the user checks the consent box and presses **ASK AI**, the recent text conversation is sent through the local bridge to the configured OpenAI API. The optional current-design context checkbox sends only the current topology, parameters, model label, and dashboard-calculated values; the Copilot does not upload files/images or execute MATLAB/CST.
+
+The Review Desk's separate vision mode can send a user question and review context—and only after explicit consent, the selected image—to OpenAI's vision-capable `gpt-4o-mini` model. Both are genuine provider calls, not the local keyword helper. The API key stays in the local bridge process and is never embedded in the website or returned by the status endpoint. On desktop it can be saved encrypted with Windows-backed secure storage from AI Review Desk; on a manually started bridge set `OPENAI_API_KEY` or `ANTENNA_OPENAI_API_KEY` before launching it. Each provider request may incur charges and is subject to OpenAI's service/data terms.
 
 To enable it for your own browser session, configure `OPENAI_API_KEY` (or `ANTENNA_OPENAI_API_KEY`) in the environment **before starting** `python dashboard/bridge_server.py`, then restart the bridge. The public GitHub Pages site remains static and has no shared server-side secret; visitors must run the local bridge and configure their own provider access. Without the key, the UI reports that hosted AI is unavailable and any offline answers are explicitly labeled rule-based.
 
