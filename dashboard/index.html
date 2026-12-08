@@ -1208,8 +1208,13 @@
           </section>
           <section class="review-agent" aria-label="Antenna AI assistant">
             <div class="review-agent-title">🤖 ANTENNA ASSISTANT · REAL VISION AI OPTIONAL</div>
-            <div id="review-real-ai-status" class="review-empty">Vision scan needs the Anteena local bridge and an OpenAI API key configured on this PC. Without those, Analyze runs only the browser-local review.</div>
+            <div id="review-real-ai-status" class="review-empty">Vision scan needs an OpenAI API key: configure it on your PC's local bridge, or use the phone/browser option below. Without a key, Analyze runs only the browser-local review.</div>
             <button class="tactile-btn" id="review-vision-scan" type="button">🔎 SCAN SELECTED IMAGES WITH VISION AI</button>
+            <details class="review-browser-key">
+              <summary>Using a phone/browser without the PC bridge?</summary>
+              <p>Enter your own OpenAI API key to call the vision model directly from this browser. It is held in this tab's memory only and sent directly to OpenAI, not to Anteena's server. Do not use on a shared device; provider charges apply.</p>
+              <div class="review-browser-key-row"><input id="review-browser-api-key" type="password" autocomplete="off" placeholder="OpenAI API key (this tab only)" aria-label="OpenAI API key for this browser tab"><button class="tactile-btn" id="review-browser-key-use" type="button">USE THIS TAB</button><button class="tactile-btn" id="review-browser-key-clear" type="button">CLEAR</button></div>
+            </details>
             <div id="desktop-ai-settings" class="desktop-ai-settings" hidden>
               <label for="desktop-openai-key">Desktop app · OpenAI API key (encrypted with Windows secure storage)</label>
               <div class="desktop-ai-key-row"><input id="desktop-openai-key" type="password" autocomplete="new-password" placeholder="Paste your API key here; never into chat"><button class="tactile-btn" id="desktop-save-ai-key" type="button">SAVE KEY</button><button class="tactile-btn" id="desktop-clear-ai-key" type="button">REMOVE</button></div>
