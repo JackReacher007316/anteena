@@ -1208,13 +1208,14 @@
           </section>
           <section class="review-agent" aria-label="Antenna AI assistant">
             <div class="review-agent-title">🤖 ANTENNA ASSISTANT · REAL VISION AI OPTIONAL</div>
-            <div id="review-real-ai-status" class="review-empty">Real AI requires the local bridge and an OpenAI API key configured on your PC.</div>
+            <div id="review-real-ai-status" class="review-empty">Vision scan needs the Anteena local bridge and an OpenAI API key configured on this PC. Without those, Analyze runs only the browser-local review.</div>
+            <button class="tactile-btn" id="review-vision-scan" type="button">🔎 SCAN SELECTED IMAGES WITH VISION AI</button>
             <div id="desktop-ai-settings" class="desktop-ai-settings" hidden>
               <label for="desktop-openai-key">Desktop app · OpenAI API key (encrypted with Windows secure storage)</label>
               <div class="desktop-ai-key-row"><input id="desktop-openai-key" type="password" autocomplete="new-password" placeholder="Paste your API key here; never into chat"><button class="tactile-btn" id="desktop-save-ai-key" type="button">SAVE KEY</button><button class="tactile-btn" id="desktop-clear-ai-key" type="button">REMOVE</button></div>
               <small id="desktop-ai-key-status">The key stays on this PC and is sent only to the local bridge for model calls.</small>
             </div>
-            <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> Send my question, review context, and selected image to OpenAI through my local bridge (may incur API charges).</label>
+            <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> I agree to send up to four selected images, my question, and review context to OpenAI through my local bridge when I press SCAN or ASK. API charges may apply.</label>
             <div class="review-chat-log" id="review-chat-log" aria-live="polite"><div class="review-chat-message agent">Unconfigured/offline mode uses only rule-based review notes. Enable hosted vision AI above to request an actual model response.</div></div>
             <label class="review-label" for="review-chat-input">Ask about your design</label>
             <div class="review-chat-compose"><input id="review-chat-input" type="text" placeholder="Ask about the uploaded antenna or CST view…" autocomplete="off"><button class="tactile-btn" id="review-chat-send" type="button">ASK</button></div>

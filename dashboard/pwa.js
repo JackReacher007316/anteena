@@ -72,6 +72,7 @@
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./service-worker.js', { scope: './' })
         .then(registration => {
+          registration.update().catch(() => {});
           if (registration.waiting) registration.waiting.postMessage('SKIP_WAITING');
           registration.addEventListener('updatefound', () => {
             const worker = registration.installing;
