@@ -51,7 +51,7 @@
     <div class="menu-item" id="btn-menu-encyclopedia">Encyclopedia</div>
     <div class="menu-item" id="btn-open-review">Image review</div>
     <div class="menu-item" id="btn-open-ai-copilot">AI Copilot</div>
-    <div class="menu-item" id="btn-open-account">Account</div>
+    <a class="menu-item" id="btn-open-account" href="login.html">Account</a>
     <div class="menu-item" id="btn-install-app" role="button" tabindex="0">Install app</div>
     <a class="menu-item" id="btn-download-desktop" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.1.0-x64.exe" target="_blank" rel="noopener">Desktop software</a>
     <a class="menu-item" id="btn-engineering-guide" href="guide.html">Engineering guide</a>
@@ -1252,31 +1252,6 @@
           <button class="tactile-btn" id="ai-copilot-clear" type="button">CLEAR</button>
         </form>
         <small class="ai-copilot-footnote">Key setup: desktop users can save it in AI Review Desk using Windows secure storage. Browser/local-bridge users set OPENAI_API_KEY before starting the bridge. Never put a key in chat or website source. <a href="guide.html">Engineering guide</a>.</small>
-      </div>
-    </section>
-  </div>
-
-  <div class="modal-overlay hidden" id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
-    <section class="account-window">
-      <header class="notepad-titlebar"><div class="notepad-title" id="account-title">👤 ANTEENA ACCOUNT</div><button class="os-btn-close" id="account-close" aria-label="Close">✕</button></header>
-      <div class="account-content">
-        <div class="account-mark">📡</div><h2>Welcome to Anteena</h2>
-        <p>Create an account with email/password, or sign in using Google or GitHub. Firebase Authentication manages provider verification and browser sessions.</p>
-        <div class="account-auth-options">
-          <button class="tactile-btn account-provider" id="account-google" type="button">CONTINUE WITH GOOGLE</button>
-          <button class="tactile-btn account-provider" id="account-github" type="button">CONTINUE WITH GITHUB</button>
-        </div>
-        <div class="account-divider">OR USE EMAIL</div>
-        <label class="account-field" for="account-email">Email address<input id="account-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
-        <label class="account-field" for="account-password">Password<input id="account-password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></label>
-        <div class="account-auth-options">
-          <button class="tactile-btn" id="account-create" type="button">CREATE ACCOUNT</button>
-          <button class="tactile-btn" id="account-login" type="button">LOG IN</button>
-        </div>
-        <div id="account-message" class="account-message" role="status">Authentication is not configured yet. The site owner must connect a Firebase project before visitor sign-in is enabled.</div>
-        <div id="account-profile" class="account-profile hidden"></div>
-        <button class="tactile-btn hidden" id="account-signout" type="button">SIGN OUT</button>
-        <small id="account-setup-note">Visitors will appear in the Firebase Authentication users list. No password or OAuth client secret is stored in this website's source.</small>
       </div>
     </section>
   </div>

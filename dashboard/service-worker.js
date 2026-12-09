@@ -2,11 +2,14 @@
 'use strict';
 
 const CACHE_PREFIX = 'anteena-pwa-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v7`;
+const CACHE_NAME = `${CACHE_PREFIX}v8`;
 const APP_SHELL = [
   './',
   './index.html',
   './guide.html',
+  './login.html',
+  './login.css',
+  './login.js',
   './app.js',
   './ai-config.js',
   './style.css',
@@ -45,11 +48,14 @@ self.addEventListener('fetch', event => {
         .then(response => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
           }
           return response;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => {
+          const fallback = url.pathname.endsWith('/login.html') ? './login.html' : './index.html';
+          return caches.match(fallback);
+        })
     );
     return;
   }
