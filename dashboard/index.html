@@ -1208,19 +1208,19 @@
           </section>
           <section class="review-agent" aria-label="Antenna AI assistant">
             <div class="review-agent-title">🤖 ANTENNA ASSISTANT · REAL VISION AI OPTIONAL</div>
-            <div id="review-real-ai-status" class="review-empty">Vision scan needs an OpenAI API key: configure it on your PC's local bridge, or use the phone/browser option below. Without a key, Analyze runs only the browser-local review.</div>
+            <div id="review-real-ai-status" class="review-empty">Vision scan needs a provider API key: configure it on your PC's local bridge, or choose OpenAI/Gemini in the phone/browser option below. Without a key, Analyze runs only the browser-local review.</div>
             <button class="tactile-btn" id="review-vision-scan" type="button">🔎 SCAN SELECTED IMAGES WITH VISION AI</button>
             <details class="review-browser-key">
               <summary>Using a phone/browser without the PC bridge?</summary>
-              <p>Enter your own OpenAI API key to call the vision model directly from this browser. It is held in this tab's memory only and sent directly to OpenAI, not to Anteena's server. Do not use on a shared device; provider charges apply.</p>
-              <div class="review-browser-key-row"><input id="review-browser-api-key" type="password" autocomplete="off" placeholder="OpenAI API key (this tab only)" aria-label="OpenAI API key for this browser tab"><button class="tactile-btn" id="review-browser-key-use" type="button">USE THIS TAB</button><button class="tactile-btn" id="review-browser-key-clear" type="button">CLEAR</button></div>
+              <p>Choose OpenAI or Gemini, then enter your own key. It stays in this tab's memory and goes directly to that provider, not to Anteena's server. Do not use on a shared device; provider charges and terms apply.</p>
+              <div class="review-browser-key-row"><select id="review-browser-provider" aria-label="Vision AI provider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select><input id="review-browser-api-key" type="password" autocomplete="off" placeholder="API key (this tab only)" aria-label="Provider API key for this browser tab"><button class="tactile-btn" id="review-browser-key-use" type="button">USE THIS TAB</button><button class="tactile-btn" id="review-browser-key-clear" type="button">CLEAR</button></div>
             </details>
             <div id="desktop-ai-settings" class="desktop-ai-settings" hidden>
               <label for="desktop-openai-key">Desktop app · OpenAI API key (encrypted with Windows secure storage)</label>
               <div class="desktop-ai-key-row"><input id="desktop-openai-key" type="password" autocomplete="new-password" placeholder="Paste your API key here; never into chat"><button class="tactile-btn" id="desktop-save-ai-key" type="button">SAVE KEY</button><button class="tactile-btn" id="desktop-clear-ai-key" type="button">REMOVE</button></div>
               <small id="desktop-ai-key-status">The key stays on this PC and is sent only to the local bridge for model calls.</small>
             </div>
-            <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> I agree to send up to four selected images, my question, and review context to OpenAI through my local bridge when I press SCAN or ASK. API charges may apply.</label>
+            <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> I agree to send up to four selected images, my question, and review context to the selected AI provider when I press SCAN or ASK. API charges may apply.</label>
             <div class="review-chat-log" id="review-chat-log" aria-live="polite"><div class="review-chat-message agent">Unconfigured/offline mode uses only rule-based review notes. Enable hosted vision AI above to request an actual model response.</div></div>
             <label class="review-label" for="review-chat-input">Ask about your design</label>
             <div class="review-chat-compose"><input id="review-chat-input" type="text" placeholder="Ask about the uploaded antenna or CST view…" autocomplete="off"><button class="tactile-btn" id="review-chat-send" type="button">ASK</button></div>
