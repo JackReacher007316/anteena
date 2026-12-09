@@ -4856,6 +4856,8 @@ function initUploadReview() {
   });
   const firstUploadedImage=()=>selectedFiles.find(isTrainableImage)||null;
   trainingLabelInput?.addEventListener('input',()=>{saveTrainingExample.disabled=!(firstUploadedImage()&&trainingLabelInput.value.trim());});
+  const getSharedVisionEndpoint=()=>String(window.ANTEENA_AI_CONFIG?.sharedVisionEndpoint||'').trim();
+  if(getSharedVisionEndpoint())realAiStatusEl.textContent='Site-wide Gemini endpoint configured. Enable consent, upload images, then press SCAN.';
   const getLocalAiStatus=async()=>{
     enableLocalBridge();
     const base=await findBridgeNow();
@@ -4893,7 +4895,8 @@ function initUploadReview() {
     realAiStatusEl.textContent='Provider changed. Enter and load the new provider key for this tab.';
   });
   realAiConsent?.addEventListener('change',async()=>{
-    if(!realAiConsent.checked){realAiStatusEl.textContent='Cloud AI is off. No image or review context will be sent to OpenAI; ASK uses local rule-based notes only.';return;}
+    if(!realAiConsent.checked){realAiStatusEl.textContent='AI consent is off. No images or review context will be sent; ASK uses local rule-based notes only.';return;}
+    if(getSharedVisionEndpoint()){realAiStatusEl.textContent='READY · Site-wide Gemini service configured. No visitor key is needed; requests use the secured server endpoint when you press SCAN or ASK.';return;}
     if(browserVisionApiKey){const providerName=browserVisionProvider==='gemini'?'Google Gemini':'OpenAI';realAiStatusEl.textContent=`READY · ${providerName} key is held in this tab only. A request is sent directly to ${providerName} only when you press SCAN or ASK.`;return;}
     realAiStatusEl.textContent='Checking local bridge and hosted-model configuration…';
     try{const status=await getRealAiStatus();realAiStatusEl.textContent=status.configured?`READY · ${status.provider} ${status.model}. A request is sent only when you press SCAN or ASK.`:status.message;}
@@ -5250,7 +5253,14 @@ function initUploadReview() {
     const requestBody={question,context};
     if(imageFiles.length){requestBody.image_data_urls=await Promise.all(imageFiles.map(file=>fileToDataUrl(file)));}
     let result;
-    if(browserVisionApiKey){
+    const sharedEndpoint=getSharedVisionEndpoint();
+    if(sharedEndpoint){
+      let endpointUrl;try{endpointUrl=new URL(sharedEndpoint,location.href);}catch(_){throw new Error('Site-wide AI endpoint URL is invalid.');}
+      if(endpointUrl.protocol!=='https:'&&endpointUrl.hostname!=='localhost')throw new Error('Site-wide AI endpoint must use HTTPS.');
+      const response=await fetch(endpointUrl.href,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(requestBody)});
+      result=await response.json();
+      if(!response.ok||result.status!=='ok')throw new Error(result.message||'Site-wide Gemini request failed.');
+    }else if(browserVisionApiKey){
       result=await requestBrowserVisionAi(requestBody);
     }else{
       const status=await getRealAiStatus();
