@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>HP-8753E / CST EM-CAD Workstation | ML Antenna Surrogate Framework</title>
+  <title>Anteena — Antenna Design & Simulation Workspace</title>
   <meta name="description" content="Antenna design workstation with local image, Word, and code review plus engineering analysis."/>
-  <meta name="theme-color" content="#07121c" />
+  <meta name="theme-color" content="#306998" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Anteena" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -16,11 +16,8 @@
   <meta name="firebase-project-id" content="FIREBASE_PROJECT_ID" />
   <meta name="firebase-app-id" content="FIREBASE_APP_ID" />
   
-  <!-- Retro & Monospace Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=Silkscreen&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="clean-theme.css"/>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
@@ -35,7 +32,7 @@
   <header class="os-titlebar">
     <div class="os-title-left">
       <span class="os-icon">📡</span>
-      <span class="os-title-text">HP-8753E / CST EM-CAD 98 — [ANTENNA_SURROGATE_SYSTEM.EXE]</span>
+      <span class="os-title-text">Anteena <span class="brand-tagline">Antenna design · analysis · verification</span></span>
     </div>
     <div class="os-title-controls">
       <button class="os-btn-min" aria-label="Minimize">_</button>
@@ -47,17 +44,17 @@
   <!-- Classic Menu Bar -->
   <nav class="os-menubar" role="menubar">
     <div class="menu-item" id="btn-menu-file"><u>F</u>ile</div>
-    <div class="menu-item" id="btn-open-search">🔍 <u>F</u>ind (Ctrl+F)</div>
-    <div class="menu-item" id="btn-open-generator">⚡ <u>G</u>enerator (F2)</div>
-    <div class="menu-item" id="btn-open-paper">📄 <u>P</u>aper (F3)</div>
-    <div class="menu-item" id="btn-open-matlab">📊 <u>M</u>ATLAB Co-Sim (F4)</div>
-    <div class="menu-item" id="btn-menu-encyclopedia">📖 <u>E</u>ncyclopedia</div>
-    <div class="menu-item" id="btn-open-review">🧠 <u>A</u>I Review Desk</div>
-    <div class="menu-item" id="btn-open-ai-copilot">🤖 AI Copilot</div>
-    <div class="menu-item" id="btn-open-account">👤 <u>A</u>ccount / sign in</div>
-    <div class="menu-item" id="btn-install-app" role="button" tabindex="0">⬇ Install web app</div>
-    <a class="menu-item" id="btn-download-desktop" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.1.0-x64.exe" target="_blank" rel="noopener">🖥 Download Windows software</a>
-    <a class="menu-item" id="btn-engineering-guide" href="guide.html">📘 CST + MATLAB field guide</a>
+    <div class="menu-item" id="btn-open-search">Search</div>
+    <div class="menu-item" id="btn-open-generator">Generator</div>
+    <div class="menu-item" id="btn-open-paper">Research paper</div>
+    <div class="menu-item" id="btn-open-matlab">MATLAB / CST</div>
+    <div class="menu-item" id="btn-menu-encyclopedia">Encyclopedia</div>
+    <div class="menu-item" id="btn-open-review">Image review</div>
+    <div class="menu-item" id="btn-open-ai-copilot">AI Copilot</div>
+    <div class="menu-item" id="btn-open-account">Account</div>
+    <div class="menu-item" id="btn-install-app" role="button" tabindex="0">Install app</div>
+    <a class="menu-item" id="btn-download-desktop" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.1.0-x64.exe" target="_blank" rel="noopener">Desktop software</a>
+    <a class="menu-item" id="btn-engineering-guide" href="guide.html">Engineering guide</a>
     <div class="menu-item dropdown-parent">
       <u>D</u>isplay Theme ▼
       <div class="retro-dropdown" id="theme-dropdown">
