@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "firebase-ai-logic-basics": {
+      "commit": "c95b90106b8264b009bc7011eb5a407bd99c8d77",
+      "computedHash": "8f2d7f90f94a8dc429b41c021d11e06f881e8ee92d26f760c384c374b1796e88",
+      "skillPath": "skills/firebase-ai-logic-basics/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

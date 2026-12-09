@@ -2,7 +2,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'anteena-pwa-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v8`;
+const CACHE_NAME = `${CACHE_PREFIX}v9`;
 const APP_SHELL = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const APP_SHELL = [
   './login.js',
   './app.js',
   './ai-config.js',
+  './firebase-ai.bundle.js',
   './style.css',
   './clean-theme.css',
   './reference_curves.js',
