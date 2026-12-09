@@ -120,8 +120,8 @@
     finally { setBusy(false); }
   });
 
-  const meta = name => document.querySelector(`meta[name="${name}"]`)?.content?.trim() || '';
-  const config = { apiKey: meta('firebase-api-key'), authDomain: meta('firebase-auth-domain'), projectId: meta('firebase-project-id'), appId: meta('firebase-app-id') };
+  const projectConfig = window.ANTEENA_AI_CONFIG?.firebase || {};
+  const config = { apiKey: projectConfig.apiKey || '', authDomain: projectConfig.authDomain || '', projectId: projectConfig.projectId || '', appId: projectConfig.appId || '' };
   const configured = Object.values(config).every(value => value && !/^FIREBASE_/i.test(value));
   if (!configured) {
     actions.forEach(button => { if (button && button.id !== 'switch-mode') button.disabled = true; });

@@ -10,11 +10,6 @@
   <meta name="apple-mobile-web-app-title" content="Anteena" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/anteena-192.png" />
-  <!-- Firebase Web config is public client configuration, not a private credential. Fill these after creating the Firebase project. -->
-  <meta name="firebase-api-key" content="FIREBASE_API_KEY" />
-  <meta name="firebase-auth-domain" content="FIREBASE_AUTH_DOMAIN" />
-  <meta name="firebase-project-id" content="FIREBASE_PROJECT_ID" />
-  <meta name="firebase-app-id" content="FIREBASE_APP_ID" />
   
   <link rel="stylesheet" href="style.css"/>
   <link rel="stylesheet" href="clean-theme.css"/>
@@ -1205,11 +1200,11 @@
           </section>
           <section class="review-agent" aria-label="Antenna AI assistant">
             <div class="review-agent-title">🤖 ANTENNA ASSISTANT · REAL VISION AI OPTIONAL</div>
-            <div id="review-real-ai-status" class="review-empty">Site-wide Gemini service is not configured yet. Until it is deployed, use your own browser key or the local bridge; otherwise Analyze is browser-local only.</div>
+            <div id="review-real-ai-status" class="review-empty">Firebase AI Logic is not configured yet. Add the public Firebase Web config and App Check site key in ai-config.js; browser-key and local-bridge fallback remain available.</div>
             <button class="tactile-btn" id="review-vision-scan" type="button">🔎 SCAN SELECTED IMAGES WITH VISION AI</button>
             <details class="review-browser-key">
               <summary>Using a phone/browser without the PC bridge?</summary>
-              <p>Once configured, the site-wide Gemini service works without a visitor key. For testing before deployment, choose OpenAI or Gemini and enter your own key; it stays in this tab's memory and goes directly to that provider, not to Anteena's server. Do not use on a shared device; provider charges and terms apply.</p>
+              <p>Once configured, Firebase AI Logic provides Gemini access without a visitor-supplied Gemini key. For fallback testing, choose OpenAI or Gemini and enter your own key; it stays in this tab's memory and goes directly to that provider. Do not use on a shared device; provider charges and terms apply.</p>
               <div class="review-browser-key-row"><select id="review-browser-provider" aria-label="Vision AI provider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select><input id="review-browser-api-key" type="password" autocomplete="off" placeholder="API key (this tab only)" aria-label="Provider API key for this browser tab"><button class="tactile-btn" id="review-browser-key-use" type="button">USE THIS TAB</button><button class="tactile-btn" id="review-browser-key-clear" type="button">CLEAR</button></div>
             </details>
             <div id="desktop-ai-settings" class="desktop-ai-settings" hidden>
@@ -1217,11 +1212,11 @@
               <div class="desktop-ai-key-row"><input id="desktop-openai-key" type="password" autocomplete="new-password" placeholder="Paste your API key here; never into chat"><button class="tactile-btn" id="desktop-save-ai-key" type="button">SAVE KEY</button><button class="tactile-btn" id="desktop-clear-ai-key" type="button">REMOVE</button></div>
               <small id="desktop-ai-key-status">The key stays on this PC and is sent only to the local bridge for model calls.</small>
             </div>
-            <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> I agree to send up to four images and review context through the selected AI route when I press SCAN or ASK. If shared AI is enabled, Anteena’s Cloudflare service forwards it to Gemini; otherwise it uses my key or local bridge. Charges may apply.</label>
+            <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> I agree to send up to four images and review context through the selected AI route when I press SCAN or ASK. If Firebase AI Logic is configured, the prompt goes from this browser to Google Gemini through Firebase; otherwise it uses my own key or the local bridge. Charges or quota limits may apply.</label>
             <div class="review-chat-log" id="review-chat-log" aria-live="polite"><div class="review-chat-message agent">Unconfigured/offline mode uses only rule-based review notes. Enable hosted vision AI above to request an actual model response.</div></div>
             <label class="review-label" for="review-chat-input">Ask about your design</label>
             <div class="review-chat-compose"><input id="review-chat-input" type="text" placeholder="Ask about the uploaded antenna or CST view…" autocomplete="off"><button class="tactile-btn" id="review-chat-send" type="button">ASK</button></div>
-            <small>Shared AI uses a rate-limited Anteena Cloudflare endpoint; browser-only keys are sent directly to the selected provider and never saved by the site. Provider keys are never included in page source.</small>
+            <small>Firebase AI Logic calls Gemini from this browser using the Firebase project configuration and App Check; no Gemini API key is stored in page source. Browser-only provider keys are sent directly to the selected provider and held in tab memory only.</small>
           </section>
         </div>
       </div>
@@ -1235,12 +1230,12 @@
         <button class="os-btn-close" id="ai-copilot-close" aria-label="Close">✕</button>
       </header>
       <div class="ai-copilot-body">
-        <p class="ai-copilot-intro">Ask antenna, RF, MATLAB, or CST questions. Real model answers use your OpenAI API account through the local bridge; this is not the private assistant session you're chatting with now. API charges may apply.</p>
+        <p class="ai-copilot-intro">Ask antenna, RF, MATLAB, or CST questions. When configured, Firebase AI Logic sends your prompt to Gemini; otherwise the local bridge can be used. This is separate from the private assistant session you're chatting with now. Charges or quota limits may apply.</p>
         <div class="ai-copilot-toolbar">
           <div id="ai-copilot-status" role="status">Checking local AI configuration…</div>
           <button class="tactile-btn" id="ai-copilot-key-settings" type="button">OPEN KEY SETTINGS</button>
         </div>
-        <label class="ai-copilot-consent"><input type="checkbox" id="ai-copilot-consent"> I agree to send my question and recent chat messages to OpenAI via the local bridge when I press ASK. No images or files are sent by this copilot.</label>
+        <label class="ai-copilot-consent"><input type="checkbox" id="ai-copilot-consent"> I agree to send my question and recent chat messages to Firebase AI Logic/Gemini when configured, or otherwise to the local bridge, when I press ASK. No images or files are sent by this copilot.</label>
         <label class="ai-copilot-context"><input type="checkbox" id="ai-copilot-include-context"> Include current antenna, parameters, selected model, and dashboard-calculated values (not CST measurements).</label>
         <div class="ai-copilot-log" id="ai-copilot-log" role="log" aria-live="polite" aria-relevant="additions">
           <div class="ai-copilot-message assistant">Hi! Ask me for help understanding antenna concepts, planning a MATLAB/CST workflow, or troubleshooting a setup. Verify any design result with your licensed solver or measurements.</div>
@@ -1274,6 +1269,7 @@
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" defer></script>
 <script src="reference_curves.js"></script>
 <script src="ai-config.js"></script>
+<script src="firebase-ai.bundle.js"></script>
 <script src="app.js"></script>
 <script src="pwa.js"></script>
 </body>
