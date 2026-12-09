@@ -3422,8 +3422,42 @@ function synthesizeAntenna(type, target) {
   let readings = {};
   let formulas = [];
   let theory = {};
+  let customDesign = null;
 
   switch(type) {
+    case 'custom': {
+      const customName = (document.getElementById('gen-custom-name')?.value || 'Custom antenna').trim().slice(0, 80);
+      const previewType = document.getElementById('gen-custom-preview')?.value || 'patch';
+      const enteredS11 = parseFloat(document.getElementById('gen-custom-s11')?.value);
+      const enteredBw = parseFloat(document.getElementById('gen-custom-bw')?.value);
+      const estimatedS11 = Math.max(-45, Math.min(-1, Number.isFinite(enteredS11) ? enteredS11 : -20));
+      const estimatedBw = Math.max(0.001, Math.min(100, Number.isFinite(enteredBw) ? enteredBw : 0.2));
+      const notes = (document.getElementById('gen-custom-notes')?.value || '').trim().slice(0, 1000);
+      customDesign = { name: customName || 'Custom antenna', previewType, estimatedS11, estimatedBw, notes };
+      params = {
+        centerFrequencyGHz: f,
+        userEnteredS11Minimum_dB: estimatedS11,
+        userEnteredBandwidth_GHz: estimatedBw,
+        dielectricConstant: er,
+        substrateThickness_mm: h,
+        portImpedance_ohm: z0,
+        previewGeometry: previewType,
+        designNotes: notes
+      };
+      readings = { S11: estimatedS11, Fr: f, BW: estimatedBw, Gain: targetGain };
+      formulas = [
+        `Center frequency entered by user: ${f.toFixed(4)} GHz`,
+        `S₁₁ minimum entered by user: ${estimatedS11.toFixed(1)} dB`,
+        `Bandwidth entered by user: ${estimatedBw.toFixed(4)} GHz`,
+        'The response curve is an illustrative Gaussian template from these inputs, not an EM solution.'
+      ];
+      theory = {
+        principle: `${customDesign.name}: custom-design workspace. The design description is user supplied; this browser does not solve arbitrary antenna geometry.`,
+        feed: notes || 'No custom feed description supplied.',
+        materials: `Preview settings: εr = ${er}, substrate thickness = ${h} mm, port impedance = ${z0} Ω. Add geometry and material details, then validate in CST/HFSS or with measured data.`
+      };
+      break;
+    }
     case 'patch': {
       const W = (c / (2 * f)) * Math.sqrt(2 / (er + 1));
       const erEff = (er + 1) / 2 + ((er - 1) / 2) * Math.pow(1 + 12 * (h / W), -0.5);
@@ -3645,9 +3679,37 @@ function synthesizeAntenna(type, target) {
   }
 
   const cfg = ANTENNA_CONFIGS[type] || ANTENNA_CONFIGS['patch'];
-  const cstCode = cfg.cstTemplate ? cfg.cstTemplate(params) : `' CST Script for ${type}\nSub Main()\nEnd Sub`;
+  const cstCode = customDesign
+    ? `' Custom antenna: ${customDesign.name.replace(/[\r\n']/g, ' ')}\n' No geometry-specific CST macro is generated for custom designs.\n' Add the actual geometry, materials, ports, and boundaries in CST before solving.`
+    : (cfg.cstTemplate ? cfg.cstTemplate(params) : `' CST Script for ${type}\nSub Main()\nEnd Sub`);
 
-  return { type, params, readings, formulas, theory, cstCode, target };
+  return {
+    type, params, readings, formulas, theory, cstCode, target,
+    isCustom: Boolean(customDesign),
+    customName: customDesign?.name || '',
+    previewType: customDesign?.previewType || type,
+    customNotes: customDesign?.notes || ''
+  };
+}
+
+function populateGeneratorAntennaTypes(select) {
+  if (!select || select.dataset.populated === 'true') return;
+  Object.entries(ANTENNA_CONFIGS).forEach(([key, cfg]) => {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = `${cfg.label} — ${cfg.fullName}`;
+    select.appendChild(opt);
+  });
+  const custom = document.createElement('option');
+  custom.value = 'custom';
+  custom.textContent = 'CUSTOM — Create any antenna type';
+  select.appendChild(custom);
+  select.dataset.populated = 'true';
+}
+
+function setGeneratorCustomFieldsVisible() {
+  const custom = document.getElementById('gen-antenna-type')?.value === 'custom';
+  document.getElementById('gen-custom-fields')?.classList.toggle('hidden', !custom);
 }
 
 function openAntennaGenerator(initialType = null) {
@@ -3657,20 +3719,14 @@ function openAntennaGenerator(initialType = null) {
   playRetroSound('beep');
 
   const select = document.getElementById('gen-antenna-type');
-  if (select && select.children.length === 0) {
-    Object.entries(ANTENNA_CONFIGS).forEach(([key, cfg]) => {
-      const opt = document.createElement('option');
-      opt.value = key;
-      opt.textContent = `${cfg.label} — ${cfg.fullName}`;
-      select.appendChild(opt);
-    });
-  }
+  populateGeneratorAntennaTypes(select);
 
   if (initialType && select) {
     select.value = initialType;
   } else if (select) {
     select.value = currentAntenna;
   }
+  setGeneratorCustomFieldsVisible();
 
   setTimeout(() => {
     executeGeneration();
@@ -3715,15 +3771,9 @@ function initAntennaGenerator() {
   });
 
   const select = document.getElementById('gen-antenna-type');
-  if (select && select.children.length === 0) {
-    Object.entries(ANTENNA_CONFIGS).forEach(([key, cfg]) => {
-      const opt = document.createElement('option');
-      opt.value = key;
-      opt.textContent = `${cfg.label} — ${cfg.fullName}`;
-      select.appendChild(opt);
-    });
-  }
+  populateGeneratorAntennaTypes(select);
   select?.addEventListener('change', () => {
+    setGeneratorCustomFieldsVisible();
     executeGeneration();
     playRetroSound('click');
   });
@@ -3763,6 +3813,9 @@ function initAntennaGenerator() {
       const targetContent = document.getElementById(`gen-tab-view-${tab.dataset.tab}`);
       if (targetContent) targetContent.classList.add('active');
       playRetroSound('click');
+      if (tab.dataset.tab === 'readings' && currentSynthesizedData) {
+        requestAnimationFrame(() => renderGeneratorS11Plot(currentSynthesizedData));
+      }
       if (tab.dataset.tab === 'model' && genRenderer && genCamera && genScene) {
         setTimeout(() => {
           const mount = document.getElementById('gen-threejs-mount');
@@ -3783,7 +3836,9 @@ function initAntennaGenerator() {
 
   document.getElementById('gen-toggle-lobe')?.addEventListener('click', (e) => {
     genShowLobe = !genShowLobe;
-    e.target.textContent = genShowLobe ? '💡 3D GAIN LOBE: ON' : '💡 3D GAIN LOBE: OFF';
+    e.target.textContent = currentSynthesizedData?.isCustom
+      ? (genShowLobe ? '💡 PATTERN SCHEMATIC: ON' : '💡 PATTERN SCHEMATIC: OFF')
+      : (genShowLobe ? '💡 3D GAIN LOBE: ON' : '💡 3D GAIN LOBE: OFF');
     e.target.style.color = genShowLobe ? 'var(--crt-trace-ml)' : 'inherit';
     if (genScene) {
       if (genShowLobe && currentSynthesizedData) {
@@ -3864,9 +3919,14 @@ function initAntennaGenerator() {
   });
 
   document.getElementById('btn-gen-paper')?.addEventListener('click', () => {
-    if (!currentSynthesizedData) return;
+    if (!currentSynthesizedData || currentSynthesizedData.isCustom) return;
     modal.classList.add('hidden');
     openResearchPaperStudio(currentSynthesizedData.type, `Physics-Informed ML Surrogate Synthesis at ${currentSynthesizedData.readings.Fr.toFixed(2)} GHz`);
+  });
+  window.addEventListener('resize', () => {
+    if (currentSynthesizedData && !document.getElementById('generator-modal')?.classList.contains('hidden')) {
+      renderGeneratorS11Plot(currentSynthesizedData);
+    }
   });
 }
 
@@ -3902,33 +3962,79 @@ function executeGeneration() {
     } else if (prompt.includes('walkie') || prompt.includes('whip') || prompt.includes('handheld')) {
       type = 'whip'; freq = 0.435;
     }
+    const matchedPreset = Object.entries(ANTENNA_CONFIGS).find(([key, cfg]) =>
+      prompt.includes(key.toLowerCase()) || prompt.includes(String(cfg.label || '').toLowerCase()) ||
+      prompt.includes(String(cfg.fullName || '').toLowerCase()));
+    const mappedPrompt = ['drone', 'fpv', '5.8', 'ble', 'bluetooth', 'iot', 'wearable', 'satellite', 'deep space', 'earth station', 'radar', 'marine', '10 ghz', 'uwb', 'impulse', 'through-wall', 'noaa', 'weather', 'turnstile', 'cubesat', 'scanner', 'discone', 'airband', '6g', 'metasurface', 'ris', 'walkie', 'whip', 'handheld'].some(term => prompt.includes(term));
+    if (matchedPreset) type = matchedPreset[0];
+    if (prompt.trim() && !matchedPreset && !mappedPrompt) {
+      type = 'custom';
+      const customName = document.getElementById('gen-custom-name');
+      const customNotes = document.getElementById('gen-custom-notes');
+      const typeSelect = document.getElementById('gen-antenna-type');
+      if (customName) customName.value = prompt.slice(0, 80);
+      if (customNotes) customNotes.value = prompt.slice(0, 1000);
+      if (typeSelect) typeSelect.value = 'custom';
+      setGeneratorCustomFieldsVisible();
+    }
   }
 
+  const typeSelect = document.getElementById('gen-antenna-type');
+  if (typeSelect && Array.from(typeSelect.options).some(option => option.value === type)) {
+    typeSelect.value = type;
+    setGeneratorCustomFieldsVisible();
+  }
   const data = synthesizeAntenna(type, { freq, targetGain, er, h, z0 });
   currentSynthesizedData = data;
 
   renderGeneratorThreeModel(data);
+  const modelCaption = document.getElementById('gen-model-caption');
+  if (modelCaption) modelCaption.textContent = data.isCustom
+    ? `Custom ${data.customName}: generic ${data.previewType} schematic only; not custom CAD geometry.`
+    : 'Preset topology schematic only; not dimensionally exact solver geometry.';
+  const lobeButton = document.getElementById('gen-toggle-lobe');
+  if (lobeButton) lobeButton.textContent = data.isCustom
+    ? (genShowLobe ? '💡 PATTERN SCHEMATIC: ON' : '💡 PATTERN SCHEMATIC: OFF')
+    : (genShowLobe ? '💡 3D GAIN LOBE: ON' : '💡 3D GAIN LOBE: OFF');
   renderGeneratorDimensions(data);
   renderGeneratorReadings(data);
+  renderGeneratorS11Plot(data);
   renderGeneratorTheory(data);
 
   const cstEl = document.getElementById('gen-cst-output');
   if (cstEl) cstEl.value = data.cstCode;
+  ['btn-gen-load-workstation', 'btn-gen-optimize', 'btn-gen-paper'].forEach(id => {
+    const button = document.getElementById(id);
+    if (button) button.disabled = Boolean(data.isCustom);
+  });
+  if (data.isCustom) {
+    document.querySelectorAll('.gen-vtab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === 'readings'));
+    document.querySelectorAll('.gen-tab-content').forEach(panel => panel.classList.toggle('active', panel.id === 'gen-tab-view-readings'));
+    requestAnimationFrame(() => renderGeneratorS11Plot(data));
+  }
 }
 
 function renderGeneratorDimensions(data) {
   const bar = document.getElementById('gen-dim-bar');
   if (!bar) return;
   bar.innerHTML = '';
-  const entries = [
-    { label: 'TOPOLOGY', val: ANTENNA_CONFIGS[data.type]?.label.toUpperCase() },
+  const entries = data.isCustom ? [
+    { label: 'CUSTOM TYPE', val: data.customName },
+    { label: 'PREVIEW SHAPE', val: data.previewType },
+    { label: 'CENTER FREQUENCY', val: `${data.readings.Fr.toFixed(4)} GHz` },
+    { label: 'USER S₁₁ MINIMUM', val: `${data.readings.S11.toFixed(1)} dB` },
+    { label: 'USER BANDWIDTH', val: `${data.readings.BW.toFixed(4)} GHz` }
+  ] : [
+    { label: 'TOPOLOGY', val: ANTENNA_CONFIGS[data.type]?.label.toUpperCase() || data.type.toUpperCase() },
     { label: 'RESONANT f₀', val: `${data.readings.Fr.toFixed(2)} GHz` },
     ...Object.entries(data.params).map(([k, v]) => ({ label: k.toUpperCase(), val: `${v}${typeof v === 'number' ? ' mm' : ''}` }))
   ];
   entries.forEach(e => {
     const tag = document.createElement('div');
     tag.className = 'gen-dim-tag';
-    tag.innerHTML = `<span>${e.label}:</span><strong>${e.val}</strong>`;
+    const label = document.createElement('span'); label.textContent = `${e.label}:`;
+    const value = document.createElement('strong'); value.textContent = e.val;
+    tag.append(label, value);
     bar.appendChild(tag);
   });
 }
@@ -3938,7 +4044,12 @@ function renderGeneratorReadings(data) {
   if (!grid) return;
   grid.innerHTML = '';
   const r = data.readings;
-  const items = [
+  const items = data.isCustom ? [
+    { label: 'CENTER FREQUENCY', val: `${r.Fr.toFixed(4)} GHz`, note: 'Entered by you; not solved by an EM engine.' },
+    { label: 'S₁₁ MINIMUM', val: `${r.S11.toFixed(1)} dB`, note: 'User-specified graph input, not a prediction.' },
+    { label: 'BANDWIDTH', val: `${r.BW.toFixed(4)} GHz`, note: 'User-specified width for the illustrative curve.' },
+    { label: '3D GEOMETRY', val: 'Preview only', note: `Schematic ${data.previewType} shape; not custom CAD geometry.` }
+  ] : [
     { label: 'MIN RETURN LOSS (S₁₁)', val: `${r.S11.toFixed(1)} dB`, note: 'Impedance matching reflection magnitude' },
     { label: 'VOLTAGE STANDING WAVE RATIO', val: `${r.VSWR.toFixed(2)} : 1`, note: 'VSWR ≤ 1.50 indicates excellent match' },
     { label: 'RESONANT FREQUENCY (f_r)', val: `${r.Fr.toFixed(3)} GHz`, note: 'Zero reactance crossing resonance' },
@@ -3963,9 +4074,90 @@ function renderGeneratorReadings(data) {
   });
 }
 
+function renderGeneratorS11Plot(data) {
+  const canvas = document.getElementById('gen-s11-canvas');
+  const caption = document.getElementById('gen-s11-caption');
+  if (!canvas || !data?.readings) return;
+  const rect = canvas.getBoundingClientRect();
+  const cssWidth = Math.max(320, Math.round(rect.width || canvas.parentElement?.clientWidth || 640));
+  const cssHeight = 260;
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  canvas.width = Math.round(cssWidth * dpr);
+  canvas.height = Math.round(cssHeight * dpr);
+  canvas.style.height = `${cssHeight}px`;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const center = Number(data.readings.Fr) || Number(data.target?.freq) || 2.45;
+  const minDb = Math.max(-45, Math.min(-1, Number(data.readings.S11) || -20));
+  const depth = Math.abs(minDb);
+  const bw = Math.max(0.001, Number(data.readings.BW) || center * 0.12);
+  const halfSpan = Math.max(bw * 2, center * 0.25, 0.05);
+  const fMin = Math.max(0, center - halfSpan);
+  const fMax = center + halfSpan;
+  const sigma = depth > 10 ? bw / (2 * Math.sqrt(2 * Math.log(depth / 10))) : bw / 2.355;
+  const pad = { left: 58, right: 18, top: 15, bottom: 38 };
+  const plotW = cssWidth - pad.left - pad.right;
+  const plotH = cssHeight - pad.top - pad.bottom;
+  const yMin = -45, yMax = 0;
+  const themeAmber = document.body.classList.contains('theme-amber');
+  const trace = themeAmber ? '#ffb020' : '#00e5ff';
+  const text = themeAmber ? '#ffd27a' : '#a8f5ff';
+  const grid = themeAmber ? 'rgba(255,176,32,.2)' : 'rgba(0,229,255,.18)';
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
+  ctx.fillStyle = '#050a0e'; ctx.fillRect(0, 0, cssWidth, cssHeight);
+  ctx.font = '11px monospace'; ctx.lineWidth = 1;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let i = 0; i <= 5; i++) {
+    const db = yMax + (yMin - yMax) * i / 5;
+    const y = pad.top + plotH * i / 5;
+    ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+    ctx.fillStyle = text; ctx.fillText(`${db} dB`, pad.left - 7, y);
+  }
+  const fx = f => pad.left + ((f - fMin) / (fMax - fMin)) * plotW;
+  const fy = db => pad.top + ((yMax - db) / (yMax - yMin)) * plotH;
+  ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#ff5b65';
+  ctx.beginPath(); ctx.moveTo(pad.left, fy(-10)); ctx.lineTo(pad.left + plotW, fy(-10)); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = '#ff7c82'; ctx.textAlign = 'left'; ctx.fillText('-10 dB reference', pad.left + 7, fy(-10) - 9);
+  ctx.strokeStyle = trace; ctx.lineWidth = 2.4; ctx.beginPath();
+  const points = 240;
+  for (let i = 0; i <= points; i++) {
+    const f = fMin + (fMax - fMin) * i / points;
+    const db = Math.max(yMin, minDb * Math.exp(-0.5 * Math.pow((f - center) / Math.max(sigma, 1e-9), 2)));
+    const x = fx(f), y = fy(db);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = text; ctx.font = '10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let i = 0; i <= 4; i++) {
+    const f = fMin + (fMax - fMin) * i / 4;
+    const label = f < 1 ? f.toFixed(3) : f.toFixed(2);
+    ctx.fillText(label, fx(f), pad.top + plotH + 7);
+  }
+  ctx.fillText('Frequency (GHz)', pad.left + plotW / 2, cssHeight - 15);
+  if (caption) caption.textContent = data.isCustom
+    ? `Custom preview: ${data.customName} · curve uses your entered S₁₁ minimum and bandwidth; not a simulation.`
+    : 'Illustrative S₁₁ template from the selected preset values — not CST/HFSS or measured data.';
+}
+
 function renderGeneratorTheory(data) {
   const container = document.getElementById('gen-theory-content');
   if (!container) return;
+  if (data.isCustom) {
+    container.innerHTML = `
+      <div class="gen-theory-section"><div class="gen-theory-title">CUSTOM DESIGN</div>
+        <p>${escapeHtml(data.customName)}</p>
+        <p>${escapeHtml(data.customNotes || 'No design notes supplied.')}</p>
+      </div>
+      <div class="gen-theory-section"><div class="gen-theory-title">WHAT THIS PREVIEW MEANS</div>
+        <p>The graph is drawn from your entered center frequency, S₁₁ minimum, and bandwidth. The 3D view is a generic schematic chosen from the preview-shape menu. Neither one solves arbitrary geometry or validates a real antenna.</p>
+      </div>
+      <div class="gen-theory-section"><div class="gen-theory-title">TO GET ENGINEERING RESULTS</div>
+        <p>Define exact conductor geometry, substrate, feed/port, ground plane, and boundary conditions in CST/HFSS, or import a measured VNA/CST sweep. The measured/simulated trace is needed for an actual response graph.</p>
+      </div>`;
+    return;
+  }
   container.innerHTML = `
     <div class="gen-theory-section">
       <div class="gen-theory-title">1. ELECTROMAGNETIC OPERATING PRINCIPLE</div>
@@ -4063,17 +4255,45 @@ function renderGeneratorThreeModel(data) {
   if (genGroup) genScene.remove(genGroup);
   if (genLobeMesh) { genScene.remove(genLobeMesh); genLobeMesh = null; }
 
-  const cfg = ANTENNA_CONFIGS[data.type] || ANTENNA_CONFIGS['patch'];
-  genGroup = createAntennaMesh(data.type, data.params, cfg.color);
+  const previewType = data.previewType || data.type;
+  const cfg = ANTENNA_CONFIGS[previewType] || ANTENNA_CONFIGS['patch'];
+  genGroup = createAntennaMesh(previewType, data.params, cfg.color);
   genScene.add(genGroup);
 
   if (genShowLobe) {
-    genLobeMesh = createRadiationPatternMesh(data.type, data.readings, data.readings.Gain);
+    genLobeMesh = createRadiationPatternMesh(previewType, data.readings, data.readings.Gain);
     if (genLobeMesh) genScene.add(genLobeMesh);
   }
 }
 
 function downloadSynthesizedReport(data) {
+  if (data.isCustom) {
+    const md = `# Custom antenna design preview: ${data.customName}
+Generated: ${new Date().toISOString().split('T')[0]}
+
+## User-entered design information
+- Center frequency: ${data.readings.Fr.toFixed(4)} GHz
+- S11 minimum: ${data.readings.S11.toFixed(1)} dB
+- Bandwidth: ${data.readings.BW.toFixed(4)} GHz
+- 3D schematic shape: ${data.previewType}
+- Dielectric constant: ${data.target.er}
+- Substrate thickness: ${data.target.h} mm
+- Port impedance: ${data.target.z0} ohm
+- Design notes: ${data.customNotes || 'None'}
+
+## Important limitation
+The plotted S11 curve is an illustrative Gaussian template drawn from the user-entered values. It is not an EM simulation, measured sweep, CST/HFSS result, or validated antenna performance. The 3D image is a generic schematic, not the custom geometry.
+
+## CST macro status
+${data.cstCode}
+`;
+    const customBlob = new Blob([md], { type: 'text/markdown' });
+    const customLink = document.createElement('a');
+    customLink.href = URL.createObjectURL(customBlob);
+    customLink.download = `CUSTOM_ANTENNA_DESIGN_PREVIEW.MD`;
+    customLink.click();
+    return;
+  }
   const md = `# IEEE TECHNICAL SPECIFICATION REPORT: ${ANTENNA_CONFIGS[data.type]?.fullName.toUpperCase()}
 Generated by HP-8753E / CST EM-CAD Workstation
 Date: ${new Date().toISOString().split('T')[0]}
@@ -4089,7 +4309,7 @@ Date: ${new Date().toISOString().split('T')[0]}
 ## 2. SYNTHESIZED PHYSICAL DIMENSIONS
 ${Object.entries(data.params).map(([k, v]) => `- **${k}**: ${v} mm`).join('\n')}
 
-## 3. MEASURED & SIMULATED EM PERFORMANCE
+## 3. ANALYTICAL / TEMPLATE READINGS (NOT MEASURED OR FULL-WAVE)
 - **Return Loss (S₁₁)**: ${data.readings.S11.toFixed(1)} dB
 - **VSWR**: ${data.readings.VSWR.toFixed(2)}:1
 - **Realized Gain**: ${data.readings.Gain.toFixed(1)} dBi

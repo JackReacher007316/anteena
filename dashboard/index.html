@@ -85,7 +85,7 @@
     <div class="strip-item strip-actions">
       <button class="tactile-btn strip-quick-btn" id="btn-launch-matlab-desktop" style="background:#059669; color:#fff; font-weight:bold; border-color:#34d399;" title="Start MATLAB with the live verification window (live_verify)">🚀 CONNECT MATLAB (LIVE)</button>
       <button class="tactile-btn strip-quick-btn" id="strip-btn-matlab" style="background:#0284c7; color:#fff; font-weight:bold; border-color:#38bdf8;" title="MATLAB R2026b & CST Verification Hub">📊 MATLAB CO-SIM (F4)</button>
-      <button class="tactile-btn strip-quick-btn" id="strip-btn-generator" title="Synthesize & Generate any antenna">⚡ GENERATOR (3D)</button>
+      <button class="tactile-btn strip-quick-btn" id="strip-btn-generator" title="Synthesize & Generate any antenna">⚡ CREATE / GRAPH</button>
       <button class="tactile-btn strip-quick-btn" id="strip-btn-paper" title="Generate IEEE Research Paper">📄 IEEE PAPER (F3)</button>
       <button class="tactile-btn strip-quick-btn" id="strip-btn-search" title="Quick Search across all antennas">🔍 SEARCH (30)</button>
     </div>
@@ -145,7 +145,7 @@
 
       <!-- Direct Generator Button -->
       <button class="tactile-btn generator-btn" id="btn-generator" title="Generate any custom antenna with 3D model, EM readings & specs">
-        ⚡ 3D GENERATOR
+        ⚡ CREATE ANTENNA / GRAPH
       </button>
 
       <div class="sidebar-header-bevel">
@@ -693,7 +693,7 @@
     <div class="generator-window">
       <div class="notepad-titlebar">
         <div class="notepad-title">
-          <span>⚡ 3D ANTENNA GENERATOR & SYNTHESIZER — [ALL 30 TOPOLOGIES · 3D MODEL · EM READINGS · CST]</span>
+          <span>⚡ ANTENNA CREATE STUDIO — [30 PRESETS + CUSTOM · 3D PREVIEW · S11 GRAPH]</span>
         </div>
         <button class="os-btn-close" id="generator-close" aria-label="Close">✕</button>
       </div>
@@ -705,7 +705,7 @@
           <button class="gen-tab-btn" id="gen-tab-ai">✨ AI REQUIREMENTS PROMPT</button>
         </div>
         <div class="gen-quick-hint">
-          <span>ENTER TARGET SPECS → CALCULATE EM EQUATIONS → RENDER 3D MODEL & DIGITAL READINGS</span>
+          <span>CHOOSE A PRESET OR DESCRIBE YOUR OWN TYPE → GENERATE A DESIGN PREVIEW & S11 GRAPH</span>
         </div>
       </div>
 
@@ -716,10 +716,43 @@
           <!-- Parametric Form -->
           <div id="gen-form-parametric" class="gen-form-block">
             <div class="gen-field-group">
-              <label class="gen-label">SELECT ANTENNA TOPOLOGY (30 TYPES):</label>
+              <label class="gen-label">SELECT ANTENNA TOPOLOGY (30 PRESETS + CUSTOM):</label>
               <select id="gen-antenna-type" class="retro-select gen-select">
-                <!-- Populated dynamically with all 30 antenna types -->
+                <!-- Populated dynamically with 30 presets plus Custom / Any type -->
               </select>
+            </div>
+
+            <div id="gen-custom-fields" class="gen-custom-fields hidden">
+              <div class="gen-field-group">
+                <label class="gen-label" for="gen-custom-name">YOUR ANTENNA TYPE / NAME:</label>
+                <input type="text" id="gen-custom-name" class="retro-search-input gen-num-input" maxlength="80" value="Custom antenna" placeholder="e.g. spiral-slot wearable antenna" />
+              </div>
+              <div class="gen-field-group">
+                <label class="gen-label" for="gen-custom-preview">ROUGH 3D PREVIEW SHAPE:</label>
+                <select id="gen-custom-preview" class="retro-select gen-select">
+                  <option value="patch">Planar / patch</option>
+                  <option value="dipole">Wire / dipole</option>
+                  <option value="monopole">Monopole / whip</option>
+                  <option value="loop">Loop</option>
+                  <option value="helical">Helix</option>
+                  <option value="horn">Horn / aperture</option>
+                  <option value="patcharray">Array</option>
+                  <option value="cassegrain">Reflector / dish</option>
+                </select>
+              </div>
+              <div class="gen-field-group">
+                <label class="gen-label" for="gen-custom-s11">USER-ENTERED ESTIMATED S₁₁ MINIMUM (dB):</label>
+                <input type="number" id="gen-custom-s11" class="retro-search-input gen-num-input" min="-45" max="-1" step="0.5" value="-20" />
+              </div>
+              <div class="gen-field-group">
+                <label class="gen-label" for="gen-custom-bw">USER-ENTERED BANDWIDTH (GHz):</label>
+                <input type="number" id="gen-custom-bw" class="retro-search-input gen-num-input" min="0.001" max="100" step="0.01" value="0.20" />
+              </div>
+              <div class="gen-field-group">
+                <label class="gen-label" for="gen-custom-notes">GEOMETRY / DESIGN NOTES:</label>
+                <textarea id="gen-custom-notes" class="retro-search-input gen-ai-textarea" rows="2" maxlength="1000" placeholder="Describe the geometry, feed, substrate, or materials you intend to use."></textarea>
+              </div>
+              <p class="gen-custom-warning">Custom S₁₁ plot uses the minimum and bandwidth you enter to draw an illustrative curve. It is not a solver prediction or measurement.</p>
             </div>
 
             <div class="gen-field-group">
@@ -794,15 +827,15 @@
           </div>
 
           <button class="tactile-btn gen-submit-btn" id="btn-run-generate">
-            🚀 GENERATE 3D ANTENNA & COMPUTE READINGS
+            🚀 CREATE DESIGN & SHOW PREVIEW / GRAPH
           </button>
         </div>
 
         <!-- Right / Results Panel: 3D Viewport + EM Readings + Technical Info -->
         <div class="gen-results-panel">
           <div class="gen-view-tabs">
-            <button class="gen-vtab active" data-tab="model">📐 3D CAD MODEL & PATTERN</button>
-            <button class="gen-vtab" data-tab="readings">📊 EM READINGS & S11</button>
+            <button class="gen-vtab active" data-tab="model">📐 3D SCHEMATIC & PATTERN</button>
+            <button class="gen-vtab" data-tab="readings">📊 READINGS & S11 GRAPH</button>
             <button class="gen-vtab" data-tab="theory">📖 TECHNICAL THEORY & FORMULAS</button>
             <button class="gen-vtab" data-tab="cst">💻 CST MACRO CODE</button>
           </div>
@@ -818,6 +851,7 @@
                 <button class="tactile-btn gen-mini-btn" id="gen-reset-cam">🎯 RESET VIEW</button>
               </div>
               <div class="gen-3d-coords">🖱️ DRAG: Rotate &nbsp;|&nbsp; ⚙️ SCROLL: Zoom &nbsp;|&nbsp; 🔁 RIGHT-CLICK: Pan</div>
+              <div class="gen-model-caption" id="gen-model-caption">3D models are visual schematics, not solver geometry.</div>
             </div>
             <!-- Synthesized Dimensions bar -->
             <div class="gen-dim-bar" id="gen-dim-bar">
@@ -825,8 +859,15 @@
             </div>
           </div>
 
-          <!-- Tab 2: Full EM Readings & S11 -->
+          <!-- Tab 2: Readings & S11 graph preview -->
           <div id="gen-tab-view-readings" class="gen-tab-content">
+            <section class="gen-s11-panel" aria-labelledby="gen-s11-title">
+              <div class="gen-s11-heading">
+                <strong id="gen-s11-title">S₁₁ RESPONSE GRAPH PREVIEW</strong>
+                <span id="gen-s11-caption">Illustrative analytical template — not CST/HFSS or measurement data.</span>
+              </div>
+              <canvas id="gen-s11-canvas" role="img" aria-label="Generated antenna S11 response graph"></canvas>
+            </section>
             <div class="gen-readings-grid" id="gen-readings-grid">
               <!-- Populated by JS -->
             </div>
