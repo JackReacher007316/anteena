@@ -205,10 +205,11 @@ def hook_block(matlab_dir, newline="\n"):
     folder = matlab_dir.replace("'", "''")
     lines = [
         f"{HOOK_BEGIN}  added by install_live_link.bat, removed by uninstall_live_link.bat",
-        "% Every MATLAB session opens the web dashboard live link (live_verify).",
+        "% Every MATLAB session opens the Anteena web-input panel and live verifier.",
         "try",
         "    if ~batchStartupOptionUsed",
         f"        addpath('{folder}');",
+        "        antenna_web_panel;",
         "        live_verify;",
         "    end",
         "catch anteenaLinkErr",

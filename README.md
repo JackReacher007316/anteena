@@ -220,8 +220,8 @@ and runs the setup below. Running it again updates everything.
    no admin rights (registry `HKCU\...\Run`, value `AnteenaMatlabBridge`);
 2. runs a one-time check inside MATLAB (`live_link_check`: MATLAB reproduces all 30
    engines, MATLAB reaches the bridge) and adds a small marked block to MATLAB's
-   `startup.m`, so every MATLAB session opens the live link by itself;
-3. opens the website, which finds the bridge and starts MATLAB with the live window.
+   `startup.m`, so every MATLAB session opens the web-input panel and live verifier;
+3. opens the website, which connects to the bridge and starts the MATLAB live window.
 
 After that you only open the website. When it finds the bridge and MATLAB is not linked,
 it starts MATLAB once (switch this off with the checkbox in the MATLAB panel, F4).
@@ -233,14 +233,26 @@ Undo everything: `uninstall_live_link.bat`. Check what runs:
 **Without the setup:** `start_live_verification.bat` starts the bridge (if it is not
 running yet), opens the website and asks the bridge to start MATLAB with `live_verify`.
 
+**Automatic open when MATLAB starts in this project:** the repository-root `startup.m` adds
+`matlab/` to the path and opens the panel. Set MATLAB's Current Folder to this repository root
+when launching MATLAB. This project-local hook doesn't modify MATLAB's global startup settings;
+to make it open from any starting folder, run `install_live_link.bat` once, which adds the panel
+to your MATLAB user startup hook.
+
 **Manual start:**
 ```bash
 python dashboard/bridge_server.py        # then open http://localhost:8000
 ```
 ```matlab
 cd matlab
-live_verify                              % MATLAB window follows the dashboard live
+live_verify                              % Dashboard input verification window
+antenna_web_panel                        % Dynamic antenna/parameter panel with S11 reference plot
 ```
+`antenna_web_panel` imports the latest `data/user_input.json` immediately, then watches for
+website changes once per second. It displays the selected antenna and its full parameter set;
+click **UPDATE MATLAB MODEL & GRAPH** to recompute the MATLAB analytical reference. This is not
+a CST/HFSS full-wave solver. You can edit the displayed values locally as well.
+
 You can also click **CONNECT MATLAB (LIVE)** in the dashboard, which asks the bridge to
 start MATLAB for you. If MATLAB is not in a standard location, set the `MATLAB_EXE`
 environment variable first.
