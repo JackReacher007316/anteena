@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:07,500
+ANTEENA tutorial: connect MATLAB and review a CST image. These are two separate workflows; an uploaded image is not sent to MATLAB.
+
+2
+00:00:07,500 --> 00:00:15,000
+Install MATLAB on the same Windows PC. Open Anteena Desktop; its local bridge starts with the app. For the website, start the local connector from MATLAB Co-Sim (F4).
+
+3
+00:00:15,000 --> 00:00:22,500
+Click CONNECT MATLAB (LIVE). MATLAB opens live_verify and polls through the local bridge. Change a parameter and inspect the returned checks.
+
+4
+00:00:22,500 --> 00:00:30,000
+A PASS means dashboard and MATLAB implementations agree within the programmed checks. It does not mean CST solved or measured the antenna.
+
+5
+00:00:30,000 --> 00:00:37,500
+Open AI Review Desk. Upload your CST geometry screenshot, add optional notes, then choose Analyze Design & Generate Graph. Confirm findings against CST.
+
+6
+00:00:37,500 --> 00:00:45,000
+Type and center frequency can produce generic illustrative reference curves. A supplied CSV sweep is plotted as supplied; a geometry picture does not determine RF performance.
+
+7
+00:00:45,000 --> 00:00:52,500
+Send Custom Analysis to MATLAB transmits written requirements and supplied sweep values—not the image file. Recreate design parameters explicitly in CST/MATLAB.
+
+8
+00:00:52,500 --> 00:01:00,000
+Keep the workflows separate. Use CST solver data or measurements for engineering claims. Vision AI image sharing requires separate consent and may incur provider charges.

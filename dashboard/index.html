@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>HP-8753E / CST EM-CAD Workstation | ML Antenna Surrogate Framework</title>
-  <meta name="description" content="Old School 1990s CAD & Vector Network Analyzer ML antenna surrogate modeling workstation. Real-time EM prediction and optimization."/>
+  <title>Anteena — Antenna Design & Simulation Workspace</title>
+  <meta name="description" content="Antenna design workstation with local image, Word, and code review plus engineering analysis."/>
+  <meta name="theme-color" content="#306998" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Anteena" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/anteena-192.png" />
   
-  <!-- Retro & Monospace Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=Silkscreen&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="clean-theme.css"/>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
@@ -25,7 +27,7 @@
   <header class="os-titlebar">
     <div class="os-title-left">
       <span class="os-icon">📡</span>
-      <span class="os-title-text">HP-8753E / CST EM-CAD 98 — [ANTENNA_SURROGATE_SYSTEM.EXE]</span>
+      <span class="os-title-text">Anteena <span class="brand-tagline">Antenna design · analysis · verification</span></span>
     </div>
     <div class="os-title-controls">
       <button class="os-btn-min" aria-label="Minimize">_</button>
@@ -37,11 +39,17 @@
   <!-- Classic Menu Bar -->
   <nav class="os-menubar" role="menubar">
     <div class="menu-item" id="btn-menu-file"><u>F</u>ile</div>
-    <div class="menu-item" id="btn-open-search">🔍 <u>F</u>ind (Ctrl+F)</div>
-    <div class="menu-item" id="btn-open-generator">⚡ <u>G</u>enerator (F2)</div>
-    <div class="menu-item" id="btn-open-paper">📄 <u>P</u>aper (F3)</div>
-    <div class="menu-item" id="btn-open-matlab">📊 <u>M</u>ATLAB Co-Sim (F4)</div>
-    <div class="menu-item" id="btn-menu-encyclopedia">📖 <u>E</u>ncyclopedia</div>
+    <div class="menu-item" id="btn-open-search">Search</div>
+    <div class="menu-item" id="btn-open-generator">Generator</div>
+    <div class="menu-item" id="btn-open-paper">Research paper</div>
+    <div class="menu-item" id="btn-open-matlab">MATLAB / CST</div>
+    <div class="menu-item" id="btn-menu-encyclopedia">Encyclopedia</div>
+    <div class="menu-item" id="btn-open-review">Image review</div>
+    <div class="menu-item" id="btn-open-ai-copilot">AI Copilot</div>
+    <a class="menu-item" id="btn-open-account" href="login.html">Account</a>
+    <div class="menu-item" id="btn-install-app" role="button" tabindex="0">Install app</div>
+    <a class="menu-item" id="btn-download-desktop" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.1.0-x64.exe" target="_blank" rel="noopener">Desktop software</a>
+    <a class="menu-item" id="btn-engineering-guide" href="guide.html">Engineering guide</a>
     <div class="menu-item dropdown-parent">
       <u>D</u>isplay Theme ▼
       <div class="retro-dropdown" id="theme-dropdown">
@@ -77,7 +85,7 @@
     <div class="strip-item strip-actions">
       <button class="tactile-btn strip-quick-btn" id="btn-launch-matlab-desktop" style="background:#059669; color:#fff; font-weight:bold; border-color:#34d399;" title="Start MATLAB with the live verification window (live_verify)">🚀 CONNECT MATLAB (LIVE)</button>
       <button class="tactile-btn strip-quick-btn" id="strip-btn-matlab" style="background:#0284c7; color:#fff; font-weight:bold; border-color:#38bdf8;" title="MATLAB R2026b & CST Verification Hub">📊 MATLAB CO-SIM (F4)</button>
-      <button class="tactile-btn strip-quick-btn" id="strip-btn-generator" title="Synthesize & Generate any antenna">⚡ GENERATOR (3D)</button>
+      <button class="tactile-btn strip-quick-btn" id="strip-btn-generator" title="Synthesize & Generate any antenna">⚡ CREATE / GRAPH</button>
       <button class="tactile-btn strip-quick-btn" id="strip-btn-paper" title="Generate IEEE Research Paper">📄 IEEE PAPER (F3)</button>
       <button class="tactile-btn strip-quick-btn" id="strip-btn-search" title="Quick Search across all antennas">🔍 SEARCH (30)</button>
     </div>
@@ -85,6 +93,28 @@
       1998-10-09 08:15:00
     </div>
   </div>
+
+  <section class="desktop-setup-banner" aria-labelledby="desktop-setup-title">
+    <div class="desktop-setup-intro">
+      <span class="desktop-setup-eyebrow">NATIVE WINDOWS SOFTWARE · VERSION 1.1.0 · x64</span>
+      <h2 id="desktop-setup-title">Install Anteena Desktop</h2>
+      <p>A separate Windows workstation app with its own window and bundled local bridge. Python setup is not required.</p>
+      <a class="desktop-download-cta" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.1.0-x64.exe" target="_blank" rel="noopener">
+        ⬇ Download Windows installer (.exe)
+      </a>
+      <p class="desktop-setup-warning">MATLAB and CST are vendor software and must be installed separately. This installer is unsigned; Windows may show a SmartScreen warning.</p>
+      <a class="desktop-guide-link" href="guide.html">📘 Read the CST + MATLAB engineering field guide</a>
+    </div>
+    <div class="desktop-setup-connect">
+      <h3>Connect MATLAB in 3 steps</h3>
+      <ol>
+        <li><strong>Install MATLAB.</strong> Install and activate MATLAB on this same Windows PC.</li>
+        <li><strong>Open Anteena Desktop.</strong> The bundled local bridge starts automatically with the app.</li>
+        <li><strong>Connect live.</strong> Click <strong>CONNECT MATLAB (LIVE)</strong> in the toolbar. MATLAB opens the live verification window; dashboard changes are sent for independent checks.</li>
+      </ol>
+      <p>If MATLAB is installed in a custom folder and is not detected, set the Windows <code>MATLAB_EXE</code> environment variable to its full executable path, then restart Anteena. The MATLAB connection requires Anteena and MATLAB on the same PC.</p>
+    </div>
+  </section>
 
   <!-- ═══════════════════════════════════════════════════════════════════
        MAIN INSTRUMENT WORKSPACE
@@ -115,7 +145,7 @@
 
       <!-- Direct Generator Button -->
       <button class="tactile-btn generator-btn" id="btn-generator" title="Generate any custom antenna with 3D model, EM readings & specs">
-        ⚡ 3D GENERATOR
+        ⚡ CREATE ANTENNA / GRAPH
       </button>
 
       <div class="sidebar-header-bevel">
@@ -663,7 +693,7 @@
     <div class="generator-window">
       <div class="notepad-titlebar">
         <div class="notepad-title">
-          <span>⚡ 3D ANTENNA GENERATOR & SYNTHESIZER — [ALL 30 TOPOLOGIES · 3D MODEL · EM READINGS · CST]</span>
+          <span>⚡ ANTENNA CREATE STUDIO — [30 PRESETS + CUSTOM · 3D PREVIEW · S11 GRAPH]</span>
         </div>
         <button class="os-btn-close" id="generator-close" aria-label="Close">✕</button>
       </div>
@@ -675,7 +705,7 @@
           <button class="gen-tab-btn" id="gen-tab-ai">✨ AI REQUIREMENTS PROMPT</button>
         </div>
         <div class="gen-quick-hint">
-          <span>ENTER TARGET SPECS → CALCULATE EM EQUATIONS → RENDER 3D MODEL & DIGITAL READINGS</span>
+          <span>CHOOSE A PRESET OR DESCRIBE YOUR OWN TYPE → GENERATE A DESIGN PREVIEW & S11 GRAPH</span>
         </div>
       </div>
 
@@ -686,10 +716,43 @@
           <!-- Parametric Form -->
           <div id="gen-form-parametric" class="gen-form-block">
             <div class="gen-field-group">
-              <label class="gen-label">SELECT ANTENNA TOPOLOGY (30 TYPES):</label>
+              <label class="gen-label">SELECT ANTENNA TOPOLOGY (30 PRESETS + CUSTOM):</label>
               <select id="gen-antenna-type" class="retro-select gen-select">
-                <!-- Populated dynamically with all 30 antenna types -->
+                <!-- Populated dynamically with 30 presets plus Custom / Any type -->
               </select>
+            </div>
+
+            <div id="gen-custom-fields" class="gen-custom-fields hidden">
+              <div class="gen-field-group">
+                <label class="gen-label" for="gen-custom-name">YOUR ANTENNA TYPE / NAME:</label>
+                <input type="text" id="gen-custom-name" class="retro-search-input gen-num-input" maxlength="80" value="Custom antenna" placeholder="e.g. spiral-slot wearable antenna" />
+              </div>
+              <div class="gen-field-group">
+                <label class="gen-label" for="gen-custom-preview">ROUGH 3D PREVIEW SHAPE:</label>
+                <select id="gen-custom-preview" class="retro-select gen-select">
+                  <option value="patch">Planar / patch</option>
+                  <option value="dipole">Wire / dipole</option>
+                  <option value="monopole">Monopole / whip</option>
+                  <option value="loop">Loop</option>
+                  <option value="helical">Helix</option>
+                  <option value="horn">Horn / aperture</option>
+                  <option value="patcharray">Array</option>
+                  <option value="cassegrain">Reflector / dish</option>
+                </select>
+              </div>
+              <div class="gen-field-group">
+                <label class="gen-label" for="gen-custom-s11">USER-ENTERED ESTIMATED S₁₁ MINIMUM (dB):</label>
+                <input type="number" id="gen-custom-s11" class="retro-search-input gen-num-input" min="-45" max="-1" step="0.5" value="-20" />
+              </div>
+              <div class="gen-field-group">
+                <label class="gen-label" for="gen-custom-bw">USER-ENTERED BANDWIDTH (GHz):</label>
+                <input type="number" id="gen-custom-bw" class="retro-search-input gen-num-input" min="0.001" max="100" step="0.01" value="0.20" />
+              </div>
+              <div class="gen-field-group">
+                <label class="gen-label" for="gen-custom-notes">GEOMETRY / DESIGN NOTES:</label>
+                <textarea id="gen-custom-notes" class="retro-search-input gen-ai-textarea" rows="2" maxlength="1000" placeholder="Describe the geometry, feed, substrate, or materials you intend to use."></textarea>
+              </div>
+              <p class="gen-custom-warning">Custom S₁₁ plot uses the minimum and bandwidth you enter to draw an illustrative curve. It is not a solver prediction or measurement.</p>
             </div>
 
             <div class="gen-field-group">
@@ -764,15 +827,15 @@
           </div>
 
           <button class="tactile-btn gen-submit-btn" id="btn-run-generate">
-            🚀 GENERATE 3D ANTENNA & COMPUTE READINGS
+            🚀 CREATE DESIGN & SHOW PREVIEW / GRAPH
           </button>
         </div>
 
         <!-- Right / Results Panel: 3D Viewport + EM Readings + Technical Info -->
         <div class="gen-results-panel">
           <div class="gen-view-tabs">
-            <button class="gen-vtab active" data-tab="model">📐 3D CAD MODEL & PATTERN</button>
-            <button class="gen-vtab" data-tab="readings">📊 EM READINGS & S11</button>
+            <button class="gen-vtab active" data-tab="model">📐 3D SCHEMATIC & PATTERN</button>
+            <button class="gen-vtab" data-tab="readings">📊 READINGS & S11 GRAPH</button>
             <button class="gen-vtab" data-tab="theory">📖 TECHNICAL THEORY & FORMULAS</button>
             <button class="gen-vtab" data-tab="cst">💻 CST MACRO CODE</button>
           </div>
@@ -788,6 +851,7 @@
                 <button class="tactile-btn gen-mini-btn" id="gen-reset-cam">🎯 RESET VIEW</button>
               </div>
               <div class="gen-3d-coords">🖱️ DRAG: Rotate &nbsp;|&nbsp; ⚙️ SCROLL: Zoom &nbsp;|&nbsp; 🔁 RIGHT-CLICK: Pan</div>
+              <div class="gen-model-caption" id="gen-model-caption">3D models are visual schematics, not solver geometry.</div>
             </div>
             <!-- Synthesized Dimensions bar -->
             <div class="gen-dim-bar" id="gen-dim-bar">
@@ -795,8 +859,15 @@
             </div>
           </div>
 
-          <!-- Tab 2: Full EM Readings & S11 -->
+          <!-- Tab 2: Readings & S11 graph preview -->
           <div id="gen-tab-view-readings" class="gen-tab-content">
+            <section class="gen-s11-panel" aria-labelledby="gen-s11-title">
+              <div class="gen-s11-heading">
+                <strong id="gen-s11-title">S₁₁ RESPONSE GRAPH PREVIEW</strong>
+                <span id="gen-s11-caption">Illustrative analytical template — not CST/HFSS or measurement data.</span>
+              </div>
+              <canvas id="gen-s11-canvas" role="img" aria-label="Generated antenna S11 response graph"></canvas>
+            </section>
             <div class="gen-readings-grid" id="gen-readings-grid">
               <!-- Populated by JS -->
             </div>
@@ -1064,12 +1135,12 @@
             <div class="mlink-oneliner">
               <div>Fastest: press <kbd>Win</kbd> + <kbd>R</kbd>, paste this line and press Enter. It installs
                 everything by itself (Python too, if missing), then opens this website - click <strong>Allow</strong>.</div>
-              <code id="mlink-install-cmd">powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ((New-Object Net.WebClient).DownloadString('https://jackreacher007316.github.io/anteena/install.ps1'))"</code>
+              <code id="mlink-install-cmd">powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ((New-Object Net.WebClient).DownloadString('https://jackreacher007316.github.io/anteenahelp/install.ps1'))"</code>
               <button class="tactile-btn" id="btn-copy-install-cmd" type="button">&#128203; COPY INSTALL COMMAND</button>
             </div>
             Or by hand:
             <ol class="mlink-steps">
-              <li>Get the PC connector: <a class="connector-zip" href="https://github.com/JackReacher007316/anteena" target="_blank" rel="noopener">&#11015; download ZIP</a>
+              <li>Get the PC connector: <a class="connector-zip" href="https://github.com/JackReacher007316/anteenahelp" target="_blank" rel="noopener">&#11015; download ZIP</a>
                 and unzip it (already have the repository? <code>git pull</code> instead).</li>
               <li>Double-click <code>install_live_link.bat</code>. It starts the bridge now and at every Windows
                 log-in, checks MATLAB once and makes MATLAB open the live link by itself.</li>
@@ -1078,7 +1149,7 @@
             </ol>
             Blocked by mistake? Click the icon left of the address bar &gt; Site settings &gt; allow local network
             access, then reload. The website itself is always online
-            (<a href="https://jackreacher007316.github.io/anteena/" target="_blank" rel="noopener">jackreacher007316.github.io/anteena</a>).
+            (<a href="https://jackreacher007316.github.io/anteenahelp/" target="_blank" rel="noopener">jackreacher007316.github.io/anteenahelp</a>).
           </div>
           <label class="mlink-auto" title="Remembered in this browser">
             <input type="checkbox" id="mlink-auto" checked />
@@ -1116,9 +1187,115 @@
     </div>
   </div>
 
+  <!-- Privacy-first upload review desk: files are processed in this browser. -->
+  <div class="modal-overlay hidden" id="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-title">
+    <section class="review-window">
+      <header class="notepad-titlebar">
+        <div class="notepad-title" id="review-title">🧠 ANTENNA AI REVIEW DESK — IMAGE · WORD · CODE</div>
+        <button class="os-btn-close" id="review-close" aria-label="Close">✕</button>
+      </header>
+      <div class="review-intro">
+        <strong>Upload an antenna design and click once to analyze it and generate graphs.</strong>
+        <span>Upload up to four related views together (for example, geometry plus CST field and result plots); the optional vision service compares all supported images. Geometry alone cannot establish RF performance. Reference curves are illustrative, while model suggestions and digitized chart traces must be checked against the original CST/VNA evidence.</span>
+      </div>
+      <div class="review-grid">
+        <div class="review-inputs">
+          <label class="review-label" for="review-goal">Optional notes or target specifications</label>
+          <textarea id="review-goal" class="review-textarea" placeholder="Optional: frequency, material, dimensions, target S11/gain. You can leave this blank and upload the design."></textarea>
+          <div class="review-any-type">ANY ANTENNA · FREE-TEXT TYPE · UPLOAD AND ANALYZE</div>
+          <section class="review-reference-inputs" aria-label="Estimated reference graph settings">
+            <strong>Optional CST geometry/photo reference graphs</strong>
+            <span>For a geometry/photo image (not a screenshot of an RF graph), enter type and center frequency to add illustrative S11 and normalized polar curves. These are estimates, not CST results.</span>
+            <input id="review-reference-type" type="text" maxlength="80" placeholder="Antenna type, e.g. inset-fed patch, custom array" aria-label="Antenna type for estimated reference graphs">
+            <div class="review-reference-frequency"><label for="review-reference-frequency">Center frequency (GHz)</label><input id="review-reference-frequency" type="number" min="0.001" max="1000" step="any" placeholder="e.g. 2.45" aria-label="Reference center frequency in GHz"></div>
+          </section>
+          <label class="review-label">Upload design image, Word document, or code</label>
+          <label class="review-drop" id="review-drop" for="review-files">
+            <span class="review-drop-icon">⇧</span><strong>Upload antenna design — click or drop here</strong>
+            <small>Images: PNG/JPG/WebP/GIF (up to 4 sent together to vision AI; 12 MB combined) · Word: DOCX · Code/text/data: .m .py .js .c .cpp .bas .vba .txt .md .csv</small>
+          </label>
+          <input id="review-files" type="file" multiple accept="image/*,.docx,.doc,.txt,.md,.py,.m,.js,.ts,.c,.cpp,.h,.bas,.vba,.json,.html,.css,.csv" hidden />
+          <div id="review-file-list" class="review-file-list"><span class="review-empty">No files added yet.</span></div>
+          <button class="tactile-btn review-run" id="review-run">⚡ ANALYZE DESIGN & GENERATE GRAPH</button>
+        </div>
+        <div class="review-output">
+          <div class="review-summary" id="review-summary"><span class="review-badge">READY</span><span>Upload an antenna image/file, or describe a design, then click Analyze.</span></div>
+          <div id="review-image-preview" class="review-image-preview hidden"></div>
+          <div id="review-charts" class="review-charts hidden"></div>
+          <div id="review-report" class="review-report"><div class="review-empty">Your findings, checks, warnings, charts, and recommended next steps will appear here.</div></div>
+          <div class="review-matlab-actions">
+            <button class="tactile-btn" id="review-send-matlab" disabled>📊 SEND CUSTOM ANALYSIS TO MATLAB</button>
+            <span id="review-matlab-status" class="review-empty">Run an analysis first; MATLAB connection is optional.</span>
+          </div>
+          <button class="tactile-btn" id="review-download" disabled>⬇ DOWNLOAD ANALYSIS (.MD)</button>
+          <button class="tactile-btn" id="review-download-classifier" disabled>⌘ DOWNLOAD TYPE-DETECTION CODE (.JS)</button>
+          <section class="review-trained-model" aria-label="Trained antenna image AI">
+            <div class="review-agent-title">🧠 TRAINED IMAGE MODEL</div>
+            <p id="review-model-status">This is a separate supervised antenna-type image classifier (not the vision assistant and not an RF-performance predictor). It runs privately on your PC and needs correctly labeled antenna images before it can classify designs. It cannot learn CST S11/gain from type labels.</p>
+            <button class="tactile-btn" id="review-trained-classify" type="button" disabled>CLASSIFY IMAGE WITH TRAINED MODEL</button>
+            <label class="review-label" for="review-label-type">Help train it: confirm the correct type for this image</label>
+            <div class="review-chat-compose"><input id="review-label-type" type="text" maxlength="48" placeholder="Enter any antenna type, e.g. patch, Yagi, spiral" aria-label="Correct antenna type label"><button class="tactile-btn" id="review-save-example" type="button" disabled>SAVE EXAMPLE</button></div>
+            <span id="review-training-status" class="review-empty">Training examples stay on the PC running the bridge.</span>
+            <button class="tactile-btn" id="review-train-model" type="button" disabled>TRAIN MODEL ON THIS PC</button>
+            <div id="review-trained-result" class="review-trained-result" aria-live="polite"></div>
+          </section>
+          <section class="review-agent" aria-label="Antenna AI assistant">
+            <div class="review-agent-title">🤖 ANTENNA ASSISTANT · REAL VISION AI OPTIONAL</div>
+            <div id="review-real-ai-status" class="review-empty">Firebase AI Logic is not configured yet. Add the public Firebase Web config and App Check site key in ai-config.js; browser-key and local-bridge fallback remain available.</div>
+            <button class="tactile-btn" id="review-vision-scan" type="button">🔎 SCAN SELECTED IMAGES WITH VISION AI</button>
+            <details class="review-browser-key">
+              <summary>Using a phone/browser without the PC bridge?</summary>
+              <p>Once configured, Firebase AI Logic provides Gemini access without a visitor-supplied Gemini key. For fallback testing, choose OpenAI or Gemini and enter your own key; it stays in this tab's memory and goes directly to that provider. Do not use on a shared device; provider charges and terms apply.</p>
+              <div class="review-browser-key-row"><select id="review-browser-provider" aria-label="Vision AI provider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select><input id="review-browser-api-key" type="password" autocomplete="off" placeholder="API key (this tab only)" aria-label="Provider API key for this browser tab"><button class="tactile-btn" id="review-browser-key-use" type="button">USE THIS TAB</button><button class="tactile-btn" id="review-browser-key-clear" type="button">CLEAR</button></div>
+            </details>
+            <div id="desktop-ai-settings" class="desktop-ai-settings" hidden>
+              <label for="desktop-openai-key">Desktop app · OpenAI API key (encrypted with Windows secure storage)</label>
+              <div class="desktop-ai-key-row"><input id="desktop-openai-key" type="password" autocomplete="new-password" placeholder="Paste your API key here; never into chat"><button class="tactile-btn" id="desktop-save-ai-key" type="button">SAVE KEY</button><button class="tactile-btn" id="desktop-clear-ai-key" type="button">REMOVE</button></div>
+              <small id="desktop-ai-key-status">The key stays on this PC and is sent only to the local bridge for model calls.</small>
+            </div>
+            <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> I agree to send up to four images and review context through the selected AI route when I press SCAN or ASK. If Firebase AI Logic is configured, the prompt goes from this browser to Google Gemini through Firebase; otherwise it uses my own key or the local bridge. Charges or quota limits may apply.</label>
+            <div class="review-chat-log" id="review-chat-log" aria-live="polite"><div class="review-chat-message agent">Unconfigured/offline mode uses only rule-based review notes. Enable hosted vision AI above to request an actual model response.</div></div>
+            <label class="review-label" for="review-chat-input">Ask about your design</label>
+            <div class="review-chat-compose"><input id="review-chat-input" type="text" placeholder="Ask about the uploaded antenna or CST view…" autocomplete="off"><button class="tactile-btn" id="review-chat-send" type="button">ASK</button></div>
+            <small>Firebase AI Logic calls Gemini from this browser using the Firebase project configuration and App Check; no Gemini API key is stored in page source. Browser-only provider keys are sent directly to the selected provider and held in tab memory only.</small>
+          </section>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-overlay hidden" id="ai-copilot-modal" role="dialog" aria-modal="true" aria-labelledby="ai-copilot-title">
+    <section class="ai-copilot-window">
+      <header class="notepad-titlebar">
+        <div class="notepad-title" id="ai-copilot-title">🤖 ANTEENA ENGINEERING COPILOT</div>
+        <button class="os-btn-close" id="ai-copilot-close" aria-label="Close">✕</button>
+      </header>
+      <div class="ai-copilot-body">
+        <p class="ai-copilot-intro">Ask antenna, RF, MATLAB, or CST questions. When configured, Firebase AI Logic sends your prompt to Gemini; otherwise the local bridge can be used. This is separate from the private assistant session you're chatting with now. Charges or quota limits may apply.</p>
+        <div class="ai-copilot-toolbar">
+          <div id="ai-copilot-status" role="status">Checking local AI configuration…</div>
+          <button class="tactile-btn" id="ai-copilot-key-settings" type="button">OPEN KEY SETTINGS</button>
+        </div>
+        <label class="ai-copilot-consent"><input type="checkbox" id="ai-copilot-consent"> I agree to send my question and recent chat messages to Firebase AI Logic/Gemini when configured, or otherwise to the local bridge, when I press ASK. No images or files are sent by this copilot.</label>
+        <label class="ai-copilot-context"><input type="checkbox" id="ai-copilot-include-context"> Include current antenna, parameters, selected model, and dashboard-calculated values (not CST measurements).</label>
+        <div class="ai-copilot-log" id="ai-copilot-log" role="log" aria-live="polite" aria-relevant="additions">
+          <div class="ai-copilot-message assistant">Hi! Ask me for help understanding antenna concepts, planning a MATLAB/CST workflow, or troubleshooting a setup. Verify any design result with your licensed solver or measurements.</div>
+        </div>
+        <form class="ai-copilot-compose" id="ai-copilot-form">
+          <label class="sr-only" for="ai-copilot-input">Your engineering question</label>
+          <textarea id="ai-copilot-input" rows="3" maxlength="3000" placeholder="Example: What should I check if my patch antenna S11 dip moved after changing substrate thickness?" required></textarea>
+          <button class="tactile-btn" id="ai-copilot-send" type="submit">ASK AI</button>
+          <button class="tactile-btn" id="ai-copilot-clear" type="button">CLEAR</button>
+        </form>
+        <small class="ai-copilot-footnote">Key setup: desktop users can save it in AI Review Desk using Windows secure storage. Browser/local-bridge users set OPENAI_API_KEY before starting the bridge. Never put a key in chat or website source. <a href="guide.html">Engineering guide</a>.</small>
+      </div>
+    </section>
+  </div>
+
   <!-- ═══════════════════════════════════════════════════════════════════
        RETRO BOTTOM STATUS BAR (RECESSED PANELS)
   ══════════════════════════════════════════════════════════════════════ -->
+  <div id="pwa-status" class="pwa-status" role="status" aria-live="polite"></div>
   <footer class="os-statusbar">
     <div class="status-panel">READY</div>
     <div class="status-panel" id="status-topology-count">30 ANTENNA TOPOLOGIES ACTIVE</div>
@@ -1130,6 +1307,11 @@
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" defer></script>
+<script src="reference_curves.js"></script>
+<script src="ai-config.js"></script>
+<script src="firebase-ai.bundle.js"></script>
 <script src="app.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>

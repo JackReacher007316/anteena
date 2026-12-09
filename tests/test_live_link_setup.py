@@ -83,6 +83,7 @@ class HookTextTests(unittest.TestCase):
         self.assertTrue(text.startswith(setup.HOOK_BEGIN))
         self.assertIn("addpath('C:\\Users\\O''Neil\\anteena\\matlab');", text)  # quote doubled
         self.assertIn("if ~batchStartupOptionUsed", text)
+        self.assertIn("antenna_web_panel;", text)
         self.assertIn("live_verify;", text)
         self.assertTrue(text.rstrip().endswith(setup.HOOK_END))
 
