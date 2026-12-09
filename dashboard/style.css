@@ -2769,9 +2769,9 @@ body {
 .review-browser-key { display:grid; gap:7px; padding:8px; border:1px solid #334155; background:#080e16; font-size:11px; line-height:1.45; }
 .review-browser-key summary { color:#a5f3fc; cursor:pointer; font-family:var(--font-mono); }
 .review-browser-key p { margin:0; color:var(--text-muted); }
-.review-browser-key-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:5px; }
-.review-browser-key-row input { min-width:0; padding:8px; color:var(--text-main); background:var(--win-dark); border:1px solid var(--win-border-hi); font:11px var(--font-code); }
-.review-browser-key-row button { padding:6px; color:#fff; background:#075985; border-color:#38bdf8; font-size:10px; }
+.review-browser-key-row { display:grid; grid-template-columns:minmax(100px,1fr) minmax(0,2fr); gap:5px; }
+.review-browser-key-row input, .review-browser-key-row select { min-width:0; padding:8px; color:var(--text-main); background:var(--win-dark); border:1px solid var(--win-border-hi); font:11px var(--font-code); }
+.review-browser-key-row button { min-height:34px; padding:6px; color:#fff; background:#075985; border-color:#38bdf8; font-size:10px; }
 .review-ai-consent { display:flex; align-items:flex-start; gap:7px; color:#fbbf24; font-size:11px; line-height:1.4; }
 .review-ai-consent input { flex:none; margin-top:2px; }
 #review-real-ai-status { font-size:11px; line-height:1.4; }
