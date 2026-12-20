@@ -19,7 +19,7 @@ assert.match(main, /ANTENNA_USER_DATA_DIR|ANTEENA_USER_DATA_DIR/);
 assert.match(main, /127\.0\.0\.1/);
 assert.match(main, /contextIsolation: true/);
 assert.match(main, /nodeIntegration: false/);
-assert.match(main, /Engineering AI Copilot/);
+assert.match(main, /Anteena AI/);
 const html = fs.readFileSync(path.join(root, 'dashboard/index.html'), 'utf8');
 assert.match(html, /Download Windows software/);
 assert.match(html, /releases\/latest\/download\/Anteena-Setup-1\.1\.0-x64\.exe/);
@@ -34,7 +34,7 @@ assert.match(html, /CST \+ MATLAB field guide/);
 const bridge = fs.readFileSync(path.join(root, 'dashboard/bridge_server.py'), 'utf8');
 assert.match(bridge, /\/api\/ai\/engineering-chat/);
 const guide = fs.readFileSync(path.join(root, 'dashboard/guide.html'), 'utf8');
-for (const topic of ['Anteena Engineering Field Guide', 'Connect MATLAB', 'CST Studio Suite workflow', 'RF plots and practical design tips', 'Anteena Engineering AI Copilot', 'placeholder formula', 'hard-coded output paths']) {
+for (const topic of ['Anteena Engineering Field Guide', 'Connect MATLAB', 'CST Studio Suite workflow', 'RF plots and practical design tips', 'Anteena AI Engineering Assistant', 'placeholder formula', 'hard-coded output paths']) {
   assert.ok(guide.includes(topic), `guide is missing topic: ${topic}`);
 }
 console.log('Desktop installer, MATLAB setup, and engineering guide tests passed.');

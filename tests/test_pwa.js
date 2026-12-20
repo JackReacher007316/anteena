@@ -14,14 +14,14 @@ for (const icon of manifest.icons) {
   const bytes = fs.readFileSync(file);
   assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
 }
-for (const file of ['index.html', 'guide.html', 'app.js', 'style.css', 'reference_curves.js', 'pwa.js', 'service-worker.js']) {
+for (const file of ['index.html', 'guide.html', 'app.js', 'style.css', 'reference_curves.js', 'touchstone.js', 'pwa.js', 'service-worker.js']) {
   assert.ok(fs.existsSync(path.join(root, file)), `missing app file ${file}`);
 }
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
-assert.match(html, /AI Copilot/);
+assert.match(html, /Anteena AI/);
 const serviceWorker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
-assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v4`;/);
+assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v10`;/);
 assert.match(serviceWorker, /'\.\/guide\.html'/);
 assert.match(html, /id="btn-install-app"/);
 assert.match(html, /src="pwa\.js"/);

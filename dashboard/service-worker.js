@@ -2,7 +2,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'anteena-pwa-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v9`;
+const CACHE_NAME = `${CACHE_PREFIX}v10`;
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const APP_SHELL = [
   './style.css',
   './clean-theme.css',
   './reference_curves.js',
+  './touchstone.js',
   './pwa.js',
   './manifest.webmanifest',
   './icons/anteena-192.png',

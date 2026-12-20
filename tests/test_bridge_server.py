@@ -246,6 +246,28 @@ class BridgeTestCase(unittest.TestCase):
         content = request_body["messages"][1]["content"]
         self.assertEqual([part["image_url"]["url"] for part in content[1:]], image_urls)
 
+    def test_real_ai_accepts_touchstone_sweep_context_without_images(self):
+        analysis = {
+            "input_category": "performance_graph", "antenna_identification": {},
+            "extracted_metrics": {"min_s11_db": -20}, "graphs_to_render": [],
+            "engineering_suggestions": [], "cst_next_steps": [],
+        }
+        provider_reply = {"choices": [{"message": {"content": json.dumps(analysis)}}]}
+        sweep = {"frequency_GHz": [2.4, 2.45, 2.5], "s11_dB": [-10, -20, -12]}
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "unit-test-secret"}, clear=True):
+            with patch.object(bridge_server, "urlopen", return_value=io.BytesIO(json.dumps(provider_reply).encode("utf-8"))) as mocked:
+                code, result = self.post("/api/ai/vision-chat", {
+                    "question": "Analyze this CST Touchstone S11 sweep",
+                    "context": {"files": ["patch.s1p"], "uploaded_sweep": sweep},
+                })
+        self.assertEqual(code, 200)
+        self.assertEqual(result["status"], "ok")
+        request_body = json.loads(mocked.call_args.args[0].data.decode("utf-8"))
+        user_content = request_body["messages"][1]["content"]
+        self.assertEqual(len(user_content), 1)
+        self.assertIn("patch.s1p", user_content[0]["text"])
+        self.assertIn('"s11_dB": [-10, -20, -12]', user_content[0]["text"])
+
     def test_real_ai_rejects_more_than_four_images(self):
         with patch.dict(os.environ, {"OPENAI_API_KEY": "unit-test-secret"}, clear=True):
             code, result = self.post("/api/ai/vision-chat", {
