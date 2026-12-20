@@ -18,7 +18,7 @@ Prepared 25 October 2026 · Project version in current source: 1.1.0
 5. First session: dashboard, antenna selection, and tuning
 6. Generator, optimizer, and report/paper tools
 7. AI Review Desk and image classifier
-8. Engineering AI Copilot
+8. Anteena AI Engineering Assistant
 9. Connect the dashboard to MATLAB
 10. Work with CST Studio Suite and its macros
 11. Understand RF plots and engineering metrics
@@ -49,7 +49,7 @@ The current dashboard has 30 topology configurations in its JavaScript source. T
 | CST macros and MATLAB COM helpers | Start a repeatable automation workflow on a configured Windows PC | That every example macro is ready for every CST version/project or that an unreviewed macro is safe |
 | Python ML pipeline | Load tabular antenna data, engineer features, train/evaluate candidate regressors | Credible generalization unless trained on trustworthy data and evaluated without leakage |
 | Review Desk | Summarize uploaded material and create clearly labeled estimates/graphs | Extracting reliable S-parameters from a geometry photo or conducting a full-wave simulation |
-| AI Copilot | Explain RF concepts, MATLAB/CST workflows, and troubleshooting | Running code, opening CST, measuring an antenna, or returning verified solver results |
+| Anteena AI | Explain RF concepts, MATLAB/CST workflows, and troubleshooting | Running code, opening CST, measuring an antenna, or returning verified solver results |
 
 ## 2. What the software contains
 
@@ -58,14 +58,14 @@ The current dashboard has 30 topology configurations in its JavaScript source. T
 - **Antenna workstation dashboard:** searchable topology list, category filters, parameter controls, 3D viewport, response charts/readouts, target sliders, and the optimization panel.
 - **3D Generator:** parametric synthesis form and a natural-language requirements form; tabs for a model, readings, theory, and a CST macro template; actions for loading the design into the workstation, optimizing, exporting specs, and opening the paper tool.
 - **AI Review Desk:** local browser-side document/text/image review, optional estimated reference graphs, Markdown report downloads, an optional user-trained local image classifier, MATLAB handoff, and an opt-in OpenAI vision chat.
-- **Engineering AI Copilot:** separate text-only OpenAI chat via the local bridge, with a per-opening consent checkbox and separate optional dashboard-context checkbox.
+- **Anteena AI:** engineering-focused text chat through Firebase AI Logic or the local bridge, with a per-opening consent checkbox and separate optional dashboard-context checkbox.
 - **MATLAB Co-Sim panel:** bridge status, one-time browser connector setup information, MATLAB launch/connect, and live-verification state.
 - **Research paper studio:** creates draft Markdown/LaTeX-oriented paper material from selected topology/focus/frequency; treat generated text as a draft to verify and rewrite, not as research evidence.
 - **Progressive Web App (PWA):** the dashboard can be installed by compatible browsers and uses a service worker to cache the static application shell. Dynamic integrations need a network/local bridge.
 
 ### Developer components
 
-- `dashboard/app.js` contains the browser-side antenna configurations, calculation/rendering logic, modals, local bridge discovery, Review Desk, and Copilot interactions.
+- `dashboard/app.js` contains the browser-side antenna configurations, calculation/rendering logic, modals, local bridge discovery, Review Desk, and Anteena AI interactions.
 - `dashboard/bridge_server.py` serves the dashboard and a loopback API for MATLAB and AI requests, status, launch requests, classifier training, and classification.
 - `desktop/main.js` and `desktop/preload.js` provide the Electron shell, start/stop the bundled local bridge, manage local user data, and expose safe desktop functions. The desktop stores the optional provider key through OS-backed Electron secure storage when available.
 - `matlab/` provides dashboard calculation counterparts, live verification, CST connection helpers, plotting, and model/data scripts.
@@ -95,7 +95,7 @@ This confirms data exchange and numerical consistency between the implemented da
 
 ### AI data path
 
-The browser posts approved content to the local bridge. The bridge checks request shape, body size, and origin, reads the provider key from the local process environment, and forwards the request to OpenAI. The key is not embedded in the static website and is not sent back in status responses. The Copilot is a text endpoint; its optional context is a bounded dashboard snapshot, not a file upload. OpenAI access and charges belong to the user’s provider account.
+The browser posts approved content to the local bridge. The bridge checks request shape, body size, and origin, reads the provider key from the local process environment, and forwards the request to OpenAI. The key is not embedded in the static website and is not sent back in status responses. The local Anteena AI route is a text endpoint; its optional context is a bounded dashboard snapshot, not a file upload. OpenAI access and charges belong to the user’s provider account.
 
 ## 4. Choose a way to run Anteena
 
@@ -118,7 +118,7 @@ Use the project’s official GitHub repository/release page for any installer th
 3. Run setup. Choose an install location if desired; finish the wizard.
 4. Open **Anteena** from the Start menu or desktop shortcut. The local bridge starts automatically.
 5. Check the dashboard status bar. If MATLAB is installed, use **CONNECT MATLAB (LIVE)** to begin.
-6. Set up optional OpenAI use in **AI Review Desk → desktop API key settings**. Save the key securely; do not paste it into the Copilot conversation.
+6. Set up optional OpenAI use in **AI Review Desk → desktop API key settings**. Save the key securely; do not paste it into the Anteena AI conversation.
 
 Keep Anteena open when using its local bridge features. Closing the desktop app stops the process it owns. The desktop runs the bridge on the local machine and stores user-specific data in the Windows user profile.
 
@@ -151,7 +151,7 @@ On Windows, `install_live_link.bat` is the repository’s one-time local connect
 
 The main page is arranged like a virtual RF workstation:
 
-1. **Top/menu area:** search, Generator (F2), paper studio (F3), MATLAB Co-Sim (F4), Review Desk, Copilot, account, install/download, guide, theme and help.
+1. **Top/menu area:** search, Generator (F2), paper studio (F3), MATLAB Co-Sim (F4), Review Desk, Anteena AI, account, install/download, guide, theme and help.
 2. **Status strip:** bridge/MATLAB state plus quick actions to connect MATLAB, open Co-Sim, Generator, paper and search.
 3. **Left selector:** search by antenna and filter by broad categories such as planar, wire, aperture, array, wideband, or reflector.
 4. **Instrument/3D row:** S11 chart and 3D viewport. Drag to rotate, scroll to zoom; controls toggle rotation and pattern-lobe display.
@@ -259,7 +259,7 @@ The CST Macro Code tab exposes a generated VBA template with parameter declarati
 1. Switch to **AI Requirements Prompt**.
 2. Enter the application, band, size constraints, pattern/polarization goals, materials and constraints (for example, “compact 2.45 GHz PCB antenna on FR-4”).
 3. A preset prompt can help populate a starting brief, but inspect and edit it.
-4. Generate and inspect the resulting suggested specification. It is a locally generated rule/template response, not a provider LLM inference unless explicitly connected in a way shown by the UI; the Copilot is a separate feature.
+4. Generate and inspect the resulting suggested specification. It is a locally generated rule/template response, not a provider LLM inference unless explicitly connected in a way shown by the UI; Anteena AI is a separate feature.
 5. Treat the output as a concept draft. Check dimensions and performance in a real solver.
 
 <!-- pagebreak -->
@@ -280,15 +280,15 @@ The CST Macro Code tab exposes a generated VBA template with parameter declarati
 1. Open **AI Review Desk** from the menu.
 2. Optionally enter target specifications/notes (frequency, material, geometry, S11/gain goal).
 3. If you want *illustrative reference graphs* for a geometry/photo, provide the antenna type and center frequency in GHz. Do not use those template curves as real predictions.
-4. Upload one or more supported files: common image formats, DOCX, and source/text/data files such as `.m`, `.py`, `.js`, `.bas`, `.txt`, `.md`, or `.csv`. The UI currently enforces a 12 MB per-file limit.
-5. Select **ANALYZE DESIGN & GENERATE GRAPH**.
+4. Upload up to four common image formats, a CST CSV sweep, Touchstone `.s1p`/`.s2p`, or a readable report. The UI enforces a 12 MB per-file limit. Native CST `.cst` projects need to be exported from CST first.
+5. To run AI automatically on upload, enable the explicit consent checkbox first. Otherwise, upload to see the local review, then enable consent and select **ANALYZE UPLOADS WITH AI**.
 6. Read the report’s identified content, extracted data, limitations and next-step suggestions. Confirm every extracted value against the original source.
-7. If you provided a CSV sweep, confirm its columns, units and frequency range; the chart should be treated as the supplied data, not an independent simulation.
+7. If you provided CSV or Touchstone sweep data, confirm its units and frequency range; the chart plots supplied S11 data, not an independent simulation. AI image-traced plots are approximate and must be checked against the source.
 8. Download the Markdown report or type-detection JavaScript if needed.
 
 ![Anteena AI Review Desk with optional CST image, notes, and analysis controls](images/anteena-review-desk-screen.png)
 
-This capture shows the Review Desk before a file is selected. The upload box accepts image, DOCX, source/text and CSV inputs; the left-side reference graph settings ask for an antenna label and center frequency. The screenshot is a UI guide only, not an example analysis output. Use **ANALYZE DESIGN & GENERATE GRAPH** after choosing your own file.
+This capture shows the Review Desk before a file is selected. The upload box accepts images, CST CSV/Touchstone exports, DOCX, and readable text. The screenshot is a UI guide only, not an example analysis output. Native `.cst` projects must be exported from CST.
 
 Document/text/image processing is not equivalent to solver analysis. A filename/keyword type guess does not read electromagnetic geometry. A geometry photograph alone cannot reveal reliable S11, gain, efficiency or bandwidth. DOCX extraction relies on a browser library and supported content. Uploaded binaries are not automatically executed.
 
@@ -306,22 +306,22 @@ The local model is a HOG-feature plus RBF-SVM workflow. It is not pretrained on 
 
 For a source checkout, install `python/requirements.txt` dependencies and use the classifier training script as documented in the repository. Never use a classifier’s training accuracy as proof of real-world performance; reserve independent test images and avoid near-duplicate leakage.
 
-## 8. Engineering AI Copilot
+## 8. Anteena AI Engineering Assistant
 
-Copilot is a provider API integration, not the AI session that created this guide and not a model bundled with Anteena.
+Anteena AI connects to a configured provider; it is not the AI session that created this guide and is not a model bundled with Anteena.
 
 ### Desktop setup
 
 1. Open Anteena Desktop and go to **AI Review Desk**.
 2. In the desktop API key settings, paste your own OpenAI API key and select **SAVE KEY**. Electron uses OS-backed secure storage where available; confirm the UI reports that saving succeeded.
-3. Open **AI Copilot** from the menu or use **Ctrl+4**.
-4. Read the status and sharing note. If the key/provider is not configured, Copilot cannot make a real provider call.
-5. On each Copilot opening, check the consent box to authorize sending the question and recent chat messages. Submit with **ASK AI** only when ready.
+3. Open **Anteena AI** from the menu or use **Ctrl+4**.
+4. Read the status and sharing note. If the provider is not configured, Anteena AI cannot make a real provider call.
+5. On each Anteena AI opening, check the consent box to authorize sending the question and recent chat messages. Submit with **ASK AI** only when ready.
 6. Optionally check **Include current antenna, parameters, selected model, and dashboard-calculated values**. This adds a small snapshot. It is not solver measurement data.
 7. Ask focused questions (e.g. “List checks to diagnose a shifted patch resonance; separate substrate effects from feed/port causes”). Verify all suggested calculations and code independently.
 8. Use **CLEAR** to remove the visible conversation. Avoid entering confidential designs, personal data, credentials or proprietary content unless allowed by your organization and provider terms.
 
-![Anteena Engineering Copilot consent and optional design-context controls](images/anteena-ai-copilot-consent.png)
+![Anteena AI consent and optional design-context controls](images/anteena-ai-copilot-consent.png)
 
 The capture shows the per-session consent checkbox unchecked, the optional dashboard-context checkbox unchecked, and the provider status as not configured. No question was sent. On desktop, configure the key securely in Review Desk first; then intentionally enable consent and submit only content you approve sending to OpenAI.
 
@@ -329,7 +329,7 @@ The capture shows the per-session consent checkbox unchecked, the optional dashb
 
 The hosted site has no shared provider key. Set `OPENAI_API_KEY` or `ANTENNA_OPENAI_API_KEY` in the environment of the local bridge process before starting it, then restart the bridge. Do not place the key in website JavaScript, a URL, repository file, or chat. API model access, terms, quotas and costs are managed by the provider account.
 
-Copilot only sends text (plus optional dashboard context) after explicit consent and submission. It does not upload images/files, run MATLAB, open CST or start a solver. For image review, use the separate Review Desk’s explicit image consent setting.
+Anteena AI only sends text (plus optional dashboard context) after explicit consent and submission. It does not upload images/files, run MATLAB, open CST or start a solver. For image review, use the separate Review Desk’s explicit image consent setting.
 
 ## 9. Connect the dashboard to MATLAB
 
@@ -464,11 +464,11 @@ A random split can overstate generalization when nearby sweep rows leak into bot
 | Dashboard calculations and 3D view | Executed in the browser | Not by those calculations alone |
 | MATLAB link | Local bridge and MATLAB on the same computer | No provider call; local network loopback exchange |
 | Local image training/classification | Runs through the local bridge; data/model remain on that machine | Not automatically sent to OpenAI |
-| Engineering Copilot | Text sent only after consent and pressing ASK | OpenAI receives recent chat; optional design snapshot only if separately selected |
+| Anteena AI | Text sent only after consent and pressing ASK | The configured provider receives recent chat; optional design snapshot only if separately selected |
 | Review Desk vision chat | Separate consent gate | Question/context and selected image can be sent to OpenAI after user submits |
 | Static site authentication | Firebase config is owner-configured public client config | Auth provider handles sign-in; this repo does not implement a design database |
 
-Never store secrets in the repository, browser code, public logs, URLs, or chat. The OpenAI key is a bearer credential: protect it, revoke it if exposed, review provider usage and budget limits, and avoid sending sensitive files. The Copilot’s prompt limits claims but cannot guarantee an AI answer is correct.
+Never store secrets in the repository, browser code, public logs, URLs, or chat. Provider credentials are bearer credentials: protect them, revoke them if exposed, review provider usage and budget limits, and avoid sending sensitive files. Anteena AI’s prompt limits claims but cannot guarantee an AI answer is correct.
 
 ### Troubleshooting table
 
@@ -481,7 +481,7 @@ Never store secrets in the repository, browser code, public logs, URLs, or chat.
 | CST reports not connected | Run Windows MATLAB and licensed CST; open the project; verify COM/ActiveX access and `b.isConnected`; distinguish real COM from fallback/mock behavior. |
 | S11 export is empty | Run a real solver; confirm result tree has `S1,1`; check the selected frequency range and export path/units. |
 | Results look unusually smooth or fixed | Identify whether the plot is demo/template, formula output, imported CSV or a real CST result. Verify raw data and solver project. |
-| AI Copilot says not configured | Save a key in desktop Review Desk settings or launch a source bridge with `OPENAI_API_KEY`/`ANTENNA_OPENAI_API_KEY`; check provider access/quota. |
+| Anteena AI says not configured | Configure Firebase AI Logic or save a key in desktop Review Desk settings / launch a source bridge with `OPENAI_API_KEY` or `ANTENNA_OPENAI_API_KEY`; check provider access/quota. |
 | Provider returns quota/model error | Check provider account billing, selected model permissions and account limits; do not paste key into chat or issue report. |
 | Classifier is poor | Add diverse, correct labels; use independent test images; review class balance; retrain; never infer RF performance from image class. |
 | SmartScreen warning | Installer is unsigned per project notice. Verify official release/source and your organization’s policy before proceeding. |
@@ -493,7 +493,7 @@ Never store secrets in the repository, browser code, public logs, URLs, or chat.
 | Path | Purpose |
 |---|---|
 | `dashboard/index.html` | Main application page and UI structure |
-| `dashboard/app.js` | Topology data, calculations, charts, modals, Copilot and bridge wiring |
+| `dashboard/app.js` | Topology data, calculations, charts, modals, Anteena AI and bridge wiring |
 | `dashboard/style.css` | Workstation and modal styling |
 | `dashboard/guide.html` | Web field guide and setup/troubleshooting reference |
 | `dashboard/bridge_server.py` | Local dashboard server, MATLAB API, AI proxy, classifier API |
