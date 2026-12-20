@@ -363,7 +363,7 @@ class LinkState:
 class BridgeRequestHandler(http.server.SimpleHTTPRequestHandler):
     state = None          # LinkState, set in make_server()
     allowed_origins = frozenset(DEFAULT_ALLOWED_ORIGINS)  # see make_server()
-    quiet_paths = ("/api/status", "/api/matlab/input", "/api/matlab/result",
+    quiet_paths = ("/api/status", "/api/matlab/input", "/api/matlab/result", "/api/antenna/analyze", "/api/antenna/wavelength", "/api/antenna/pattern",
                    "/api/matlab/simulate", "/api/matlab/ping")
 
     def __init__(self, *args, **kwargs):
@@ -406,10 +406,24 @@ class BridgeRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"pong": True, "time": time.time()})
         elif parsed.path == "/api/matlab/input":
             self.handle_matlab_poll(parse_qs(parsed.query))
+        elif parsed.path == "/api/antenna/analyze":
+            self.handle_antenna_analyze(parse_qs(parsed.query))
+        elif parsed.path == "/api/antenna/wavelength":
+            self.handle_antenna_wavelength(parse_qs(parsed.query))
+        elif parsed.path == "/api/antenna/pattern":
+            self.handle_antenna_pattern(parse_qs(parsed.query))
+        elif parsed.path == "/api/antenna/types":
+            self.handle_antenna_types()
         elif parsed.path == "/api/ai/status":
             self.handle_ai_status()
         elif parsed.path == "/api/ai/llm-status":
             self.handle_real_ai_status()
+        elif parsed.path == "/api/antenna/analyze":
+            self.handle_antenna_analyze(parse_qs(parsed.query))
+        elif parsed.path == "/api/antenna/wavelength":
+            self.handle_antenna_wavelength(parse_qs(parsed.query))
+        elif parsed.path == "/api/antenna/pattern":
+            self.handle_antenna_pattern(parse_qs(parsed.query))
         else:
             super().do_GET()  # static dashboard files
 
@@ -815,6 +829,69 @@ class BridgeRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"status": "error", "message": f"Could not save training image: {exc}"}, 500)
 
     # -- endpoints ------------------------------------------------------------
+    # === ANTENNA ANALYZER API (auto-patched) ===
+    def _antenna_module(self):
+        module_dir = os.path.join(PROJECT_ROOT, "python")
+        if module_dir not in sys.path:
+            sys.path.insert(0, module_dir)
+        import antenna_analyzer
+        return antenna_analyzer
+
+    def handle_antenna_types(self):
+        try:
+            aa = self._antenna_module()
+            self.send_json({"status": "ok", "types": aa.ANTENNA_TYPES})
+        except Exception as exc:
+            self.send_json({"status": "error", "message": str(exc)}, 500)
+
+    def handle_antenna_analyze(self, query):
+        try:
+            antenna_type = (query.get("type") or query.get("antenna_type") or ["dipole"])[0]
+            freq_mhz = float((query.get("freq_mhz") or query.get("frequency_mhz") or ["2400"])[0])
+            num_elements = int((query.get("num_elements") or ["1"])[0])
+            aa = self._antenna_module()
+            spec = aa.analyze_antenna(antenna_type, freq_mhz, num_elements)
+            wl = aa.calculate_wavelength(freq_mhz)
+            result = spec.to_dict()
+            result["wavelength_m"] = round(wl, 6)
+            result["wavelength_cm"] = round(wl * 100, 4)
+            self.send_json({"status": "ok", "spec": result})
+        except ValueError as exc:
+            self.send_json({"status": "error", "message": str(exc)}, 400)
+        except Exception as exc:
+            self.send_json({"status": "error", "message": f"Antenna analysis failed: {exc}"}, 500)
+
+    def handle_antenna_wavelength(self, query):
+        try:
+            freq_mhz = float((query.get("freq_mhz") or query.get("frequency_mhz") or ["2400"])[0])
+            aa = self._antenna_module()
+            wl = aa.calculate_wavelength(freq_mhz)
+            self.send_json({
+                "status": "ok",
+                "frequency_mhz": freq_mhz,
+                "wavelength_m": round(wl, 6),
+                "wavelength_cm": round(wl * 100, 4),
+                "half_wave_dipole_length_m": round(wl / 2, 6),
+            })
+        except ValueError as exc:
+            self.send_json({"status": "error", "message": str(exc)}, 400)
+        except Exception as exc:
+            self.send_json({"status": "error", "message": f"Wavelength calculation failed: {exc}"}, 500)
+
+    def handle_antenna_pattern(self, query):
+        try:
+            antenna_type = (query.get("type") or query.get("antenna_type") or ["dipole"])[0]
+            num_points = int((query.get("num_points") or ["36"])[0])
+            if not (8 <= num_points <= 360):
+                raise ValueError("num_points must be between 8 and 360")
+            aa = self._antenna_module()
+            points = aa.radiation_pattern_points(antenna_type, num_points)
+            self.send_json({"status": "ok", "antenna_type": antenna_type, "points": points})
+        except ValueError as exc:
+            self.send_json({"status": "error", "message": str(exc)}, 400)
+        except Exception as exc:
+            self.send_json({"status": "error", "message": f"Pattern generation failed: {exc}"}, 500)
+
     def handle_input(self):
         try:
             payload = self.read_json_body()
