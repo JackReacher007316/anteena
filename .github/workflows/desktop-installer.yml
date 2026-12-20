@@ -1,0 +1,114 @@
+name: Windows desktop installer
+
+on:
+  push:
+    branches: [arena/000da5f3-anteena]
+    paths:
+      - 'desktop/**'
+      - 'dashboard/**'
+      - 'python/**'
+      - 'matlab/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/desktop-installer.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-installer:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install bridge runtime build dependencies
+        run: python -m pip install --upgrade pyinstaller numpy pillow scikit-learn joblib
+      - name: Build bundled local antenna bridge
+        shell: pwsh
+        run: |
+          $workspace = $env:GITHUB_WORKSPACE
+          $pyinstallerArgs = @(
+            '--noconfirm', '--clean', '--onefile', '--windowed',
+            '--name', 'AnteenaBridge',
+            '--distpath', (Join-Path $workspace 'desktop/bridge-dist'),
+            '--workpath', (Join-Path $workspace 'desktop/pyinstaller-work'),
+            '--specpath', (Join-Path $workspace 'desktop/pyinstaller-spec'),
+            '--paths', (Join-Path $workspace 'python'),
+            '--add-data', "$(Join-Path $workspace 'dashboard');dashboard",
+            '--add-data', "$(Join-Path $workspace 'python');python",
+            '--add-data', "$(Join-Path $workspace 'matlab');matlab",
+            '--collect-all', 'numpy',
+            '--collect-all', 'scipy',
+            '--collect-all', 'sklearn',
+            '--collect-all', 'PIL',
+            '--collect-all', 'joblib',
+            '--hidden-import', 'antenna_image_classifier',
+            '--hidden-import', 'train_antenna_image_classifier',
+            'dashboard/bridge_server.py'
+          )
+          $buildOutput = & python -m PyInstaller @pyinstallerArgs 2>&1
+          $buildExitCode = $LASTEXITCODE
+          $buildOutput | ForEach-Object { Write-Host $_ }
+          if ($buildExitCode -ne 0) {
+            $diagnostic = ($buildOutput | Select-Object -Last 12 | ForEach-Object { "$_" }) -join ' | '
+            $diagnostic = $diagnostic.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A').Replace(':', '%3A').Replace(',', '%2C')
+            Write-Host "::error title=PyInstaller bridge build failed::$diagnostic"
+            exit $buildExitCode
+          }
+      - name: Install desktop dependencies
+        run: npm ci
+      - name: Validate desktop package and web assets
+        run: |
+          node --check desktop/main.js
+          node --check desktop/preload.js
+          node --check dashboard/app.js
+          node --check dashboard/pwa.js
+          node tests/test_desktop_config.js
+          node tests/test_pwa.js
+          node tests/test_reference_curves.js
+      - name: Build Anteena Windows installer
+        shell: pwsh
+        run: |
+          $buildOutput = & npm run dist 2>&1
+          $buildExitCode = $LASTEXITCODE
+          $buildOutput | ForEach-Object { Write-Host $_ }
+          if ($buildExitCode -ne 0) {
+            $diagnostic = ($buildOutput | Select-Object -Last 12 | ForEach-Object { "$_" }) -join ' | '
+            $diagnostic = $diagnostic.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A').Replace(':', '%3A').Replace(',', '%2C')
+            Write-Host "::error title=Windows installer packaging failed::$diagnostic"
+            exit $buildExitCode
+          }
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: anteena-windows-installer
+          path: release/Anteena-Setup-*-x64.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish the Windows installer release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/arena/000da5f3-anteena'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$version"
+          $asset = "release/Anteena-Setup-$version-x64.exe"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $asset --repo $env:GITHUB_REPOSITORY --clobber
+          } else {
+            gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "Anteena $version" --notes 'Native Windows desktop installer for Anteena Antenna Workstation.' --latest
+          }

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <meta name="description" content="Sign in or create your Anteena antenna design workspace account.">
+  <title>Sign in · Anteena</title>
+  <link rel="icon" href="icons/anteena-192.png">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="brand-panel" aria-label="About Anteena">
+      <a class="brand" href="./" aria-label="Anteena home"><span class="brand-icon">A</span><span>ANTEENA</span></a>
+      <div class="brand-copy">
+        <span class="eyebrow">ANTENNA DESIGN WORKSPACE</span>
+        <h1>Build, analyze<br>and verify.</h1>
+        <p>Your engineering workspace for antenna concepts, design review, and MATLAB/CST workflows.</p>
+      </div>
+      <div class="signal-art" aria-hidden="true"><span></span><span></span><span></span><i>⌁</i></div>
+      <div class="brand-foot">DESIGN WITH CLARITY · VERIFY WITH EVIDENCE</div>
+    </section>
+
+    <section class="form-panel" aria-labelledby="auth-heading">
+      <a class="mobile-brand" href="./"><span class="brand-icon">A</span> ANTEENA</a>
+      <div class="form-wrap">
+        <a class="back-link" href="./">← Back to workspace</a>
+        <div class="form-heading">
+          <span class="eyebrow" id="form-eyebrow">WELCOME BACK</span>
+          <h2 id="auth-heading">Sign in to Anteena</h2>
+          <p id="auth-subheading">Continue to your antenna design workspace.</p>
+        </div>
+
+        <div class="social-buttons" id="social-buttons">
+          <button class="social-button" id="google-signin" type="button"><span class="google-g" aria-hidden="true">G</span> Continue with Google</button>
+          <button class="social-button" id="github-signin" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.02-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.76 2.16 3.36 1.53.1-.73.4-1.23.7-1.52-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.29-.5-1.43.11-2.98 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.69.11 2.98.72.78 1.15 1.78 1.15 3 0 4.3-2.61 5.25-5.1 5.53.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg> Continue with GitHub</button>
+        </div>
+
+        <div class="divider"><span>or continue with email</span></div>
+        <form id="auth-form" novalidate>
+          <label class="field-label" for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+          <div class="password-label-row">
+            <label class="field-label" for="password">Password</label>
+            <button class="text-button forgot-button" id="forgot-password" type="button">Forgot password?</button>
+          </div>
+          <div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" minlength="6" required><button class="show-password" id="toggle-password" type="button" aria-label="Show password">Show</button></div>
+          <div class="confirm-wrap hidden" id="confirm-wrap"><label class="field-label" for="confirm-password">Confirm password</label><div class="password-wrap"><input id="confirm-password" type="password" autocomplete="new-password" placeholder="Re-enter your password"><button class="show-password" id="toggle-confirm" type="button" aria-label="Show confirmation password">Show</button></div></div>
+          <p class="password-hint hidden" id="password-hint">Use at least 8 characters for a new account.</p>
+          <button class="primary-button" id="submit-auth" type="submit"><span id="submit-label">Sign in</span><span class="spinner hidden" aria-hidden="true"></span></button>
+        </form>
+
+        <p class="switch-mode"><span id="switch-copy">New to Anteena?</span> <button class="text-button" id="switch-mode" type="button">Create an account</button></p>
+        <div class="notice hidden" id="auth-message" role="status" aria-live="polite"></div>
+        <div class="account-state hidden" id="account-state">
+          <div class="avatar" id="avatar">A</div>
+          <div><strong id="profile-name">Signed in</strong><span id="profile-email"></span></div>
+          <button class="secondary-button" id="signout" type="button">Sign out</button>
+        </div>
+        <a class="primary-button workspace-button hidden" id="open-workspace" href="./">Open workspace</a>
+        <p class="privacy-note">By continuing, you agree to use Anteena responsibly. Your account is managed by Firebase Authentication; your password is never stored by this website.</p>
+      </div>
+      <footer class="form-footer"><span>ANTEENA · ENGINEERING WORKSPACE</span><a href="../">Project home</a></footer>
+    </section>
+  </main>
+  <script src="ai-config.js"></script>
+  <script src="login.js" defer></script>
+</body>
+</html>

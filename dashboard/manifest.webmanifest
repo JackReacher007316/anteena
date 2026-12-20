@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Anteena Antenna Workstation",
+  "short_name": "Anteena",
+  "description": "Antenna design, CST review, MATLAB live-link, and engineering workstation.",
+  "start_url": "./?source=installed-app",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#08090d",
+  "theme_color": "#07121c",
+  "categories": ["education", "engineering", "utilities"],
+  "icons": [
+    { "src": "./icons/anteena-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/anteena-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Antenna Review Desk", "short_name": "Review", "url": "./#review", "icons": [{ "src": "./icons/anteena-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "MATLAB Live Link", "short_name": "MATLAB", "url": "./#matlab", "icons": [{ "src": "./icons/anteena-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
