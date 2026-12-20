@@ -1178,26 +1178,6 @@
           <button class="tactile-btn review-run" id="review-run">⚡ ANALYZE DESIGN & GENERATE GRAPH</button>
         </div>
         <div class="review-output">
-          <div class="review-summary" id="review-summary"><span class="review-badge">READY</span><span>Upload an antenna image/file, or describe a design, then click Analyze.</span></div>
-          <div id="review-image-preview" class="review-image-preview hidden"></div>
-          <div id="review-charts" class="review-charts hidden"></div>
-          <div id="review-report" class="review-report"><div class="review-empty">Your findings, checks, warnings, charts, and recommended next steps will appear here.</div></div>
-          <div class="review-matlab-actions">
-            <button class="tactile-btn" id="review-send-matlab" disabled>📊 SEND CUSTOM ANALYSIS TO MATLAB</button>
-            <span id="review-matlab-status" class="review-empty">Run an analysis first; MATLAB connection is optional.</span>
-          </div>
-          <button class="tactile-btn" id="review-download" disabled>⬇ DOWNLOAD ANALYSIS (.MD)</button>
-          <button class="tactile-btn" id="review-download-classifier" disabled>⌘ DOWNLOAD TYPE-DETECTION CODE (.JS)</button>
-          <section class="review-trained-model" aria-label="Trained antenna image AI">
-            <div class="review-agent-title">🧠 TRAINED IMAGE MODEL</div>
-            <p id="review-model-status">This is a separate supervised antenna-type image classifier (not the vision assistant and not an RF-performance predictor). It runs privately on your PC and needs correctly labeled antenna images before it can classify designs. It cannot learn CST S11/gain from type labels.</p>
-            <button class="tactile-btn" id="review-trained-classify" type="button" disabled>CLASSIFY IMAGE WITH TRAINED MODEL</button>
-            <label class="review-label" for="review-label-type">Help train it: confirm the correct type for this image</label>
-            <div class="review-chat-compose"><input id="review-label-type" type="text" maxlength="48" placeholder="Enter any antenna type, e.g. patch, Yagi, spiral" aria-label="Correct antenna type label"><button class="tactile-btn" id="review-save-example" type="button" disabled>SAVE EXAMPLE</button></div>
-            <span id="review-training-status" class="review-empty">Training examples stay on the PC running the bridge.</span>
-            <button class="tactile-btn" id="review-train-model" type="button" disabled>TRAIN MODEL ON THIS PC</button>
-            <div id="review-trained-result" class="review-trained-result" aria-live="polite"></div>
-          </section>
           <section class="review-agent" aria-label="Anteena AI antenna review">
             <div class="review-agent-title">🤖 ANTEENA AI · ANTENNA REVIEW</div>
             <div id="review-real-ai-status" class="review-empty">Firebase AI Logic is not configured yet. Add the public Firebase Web config and App Check site key in ai-config.js; browser-key and local-bridge fallback remain available.</div>
@@ -1217,6 +1197,26 @@
             <label class="review-label" for="review-chat-input">Ask about your design</label>
             <div class="review-chat-compose"><input id="review-chat-input" type="text" placeholder="Ask about the uploaded antenna or CST view…" autocomplete="off"><button class="tactile-btn" id="review-chat-send" type="button">ASK</button></div>
             <small>Firebase AI Logic calls Gemini from this browser using the Firebase project configuration and App Check; no Gemini API key is stored in page source. Browser-only provider keys are sent directly to the selected provider and held in tab memory only.</small>
+          </section>
+          <div class="review-summary" id="review-summary"><span class="review-badge">READY</span><span>Upload an antenna image/file, or describe a design, then click Analyze.</span></div>
+          <div id="review-image-preview" class="review-image-preview hidden"></div>
+          <div id="review-charts" class="review-charts hidden"></div>
+          <div id="review-report" class="review-report"><div class="review-empty">Your findings, checks, warnings, charts, and recommended next steps will appear here.</div></div>
+          <div class="review-matlab-actions">
+            <button class="tactile-btn" id="review-send-matlab" disabled>📊 SEND CUSTOM ANALYSIS TO MATLAB</button>
+            <span id="review-matlab-status" class="review-empty">Run an analysis first; MATLAB connection is optional.</span>
+          </div>
+          <button class="tactile-btn" id="review-download" disabled>⬇ DOWNLOAD ANALYSIS (.MD)</button>
+          <button class="tactile-btn" id="review-download-classifier" disabled>⌘ DOWNLOAD TYPE-DETECTION CODE (.JS)</button>
+          <section class="review-trained-model" aria-label="Trained antenna image AI">
+            <div class="review-agent-title">🧠 TRAINED IMAGE MODEL</div>
+            <p id="review-model-status">This is a separate supervised antenna-type image classifier (not the vision assistant and not an RF-performance predictor). It runs privately on your PC and needs correctly labeled antenna images before it can classify designs. It cannot learn CST S11/gain from type labels.</p>
+            <button class="tactile-btn" id="review-trained-classify" type="button" disabled>CLASSIFY IMAGE WITH TRAINED MODEL</button>
+            <label class="review-label" for="review-label-type">Help train it: confirm the correct type for this image</label>
+            <div class="review-chat-compose"><input id="review-label-type" type="text" maxlength="48" placeholder="Enter any antenna type, e.g. patch, Yagi, spiral" aria-label="Correct antenna type label"><button class="tactile-btn" id="review-save-example" type="button" disabled>SAVE EXAMPLE</button></div>
+            <span id="review-training-status" class="review-empty">Training examples stay on the PC running the bridge.</span>
+            <button class="tactile-btn" id="review-train-model" type="button" disabled>TRAIN MODEL ON THIS PC</button>
+            <div id="review-trained-result" class="review-trained-result" aria-live="polite"></div>
           </section>
         </div>
       </div>
