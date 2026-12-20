@@ -1180,11 +1180,11 @@
         <div class="review-output">
           <section class="review-agent" aria-label="Anteena AI antenna review">
             <div class="review-agent-title">🤖 ANTEENA AI · ANTENNA REVIEW</div>
-            <div id="review-real-ai-status" class="review-empty">Firebase AI Logic is not configured yet. Add the public Firebase Web config and App Check site key in ai-config.js; browser-key and local-bridge fallback remain available.</div>
+            <div id="review-real-ai-status" class="review-empty">Shared OpenAI vision is not configured yet. The site owner must deploy the secure service; browser-key and local-bridge options are available meanwhile.</div>
             <button class="tactile-btn" id="review-vision-scan" type="button">🔎 ANALYZE UPLOADS WITH AI</button>
             <details class="review-browser-key">
-              <summary>Using a phone/browser without the PC bridge?</summary>
-              <p>Once configured, Firebase AI Logic provides Gemini access without a visitor-supplied Gemini key. For fallback testing, choose OpenAI or Gemini and enter your own key; it stays in this tab's memory and goes directly to that provider. Do not use on a shared device; provider charges and terms apply.</p>
+              <summary>Personal API key fallback (optional)</summary>
+              <p>The shared Anteena service uses the site owner's OpenAI account after deployment. If it is not configured, choose OpenAI or Gemini and enter your own key; it stays in this tab's memory and goes directly to that provider. Do not use on a shared device; provider charges and terms apply.</p>
               <div class="review-browser-key-row"><select id="review-browser-provider" aria-label="Vision AI provider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select><input id="review-browser-api-key" type="password" autocomplete="off" placeholder="API key (this tab only)" aria-label="Provider API key for this browser tab"><button class="tactile-btn" id="review-browser-key-use" type="button">USE THIS TAB</button><button class="tactile-btn" id="review-browser-key-clear" type="button">CLEAR</button></div>
             </details>
             <div id="desktop-ai-settings" class="desktop-ai-settings" hidden>
@@ -1192,11 +1192,11 @@
               <div class="desktop-ai-key-row"><input id="desktop-openai-key" type="password" autocomplete="new-password" placeholder="Paste your API key here; never into chat"><button class="tactile-btn" id="desktop-save-ai-key" type="button">SAVE KEY</button><button class="tactile-btn" id="desktop-clear-ai-key" type="button">REMOVE</button></div>
               <small id="desktop-ai-key-status">The key stays on this PC and is sent only to the local bridge for model calls.</small>
             </div>
-            <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> I agree to send up to four images plus extracted report text and sweep data to the selected AI route when I upload files, click ANALYZE, or ASK. If Firebase AI Logic is configured, data goes from this browser to Google Gemini through Firebase; otherwise it uses my own key or the local bridge. Charges or quota limits may apply.</label>
+            <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> I agree to send up to four images plus extracted report text and sweep data to the selected AI route when I upload files, click ANALYZE, or ASK. When configured, the shared Anteena service sends this data to OpenAI using the site owner's account; otherwise Firebase AI Logic, my own key, or the local bridge may be used. Provider charges and usage limits may apply.</label>
             <div class="review-chat-log" id="review-chat-log" aria-live="polite"><div class="review-chat-message agent">Unconfigured/offline mode uses only rule-based review notes. Enable hosted vision AI above to request an actual model response.</div></div>
             <label class="review-label" for="review-chat-input">Ask about your design</label>
             <div class="review-chat-compose"><input id="review-chat-input" type="text" placeholder="Ask about the uploaded antenna or CST view…" autocomplete="off"><button class="tactile-btn" id="review-chat-send" type="button">ASK</button></div>
-            <small>Firebase AI Logic calls Gemini from this browser using the Firebase project configuration and App Check; no Gemini API key is stored in page source. Browser-only provider keys are sent directly to the selected provider and held in tab memory only.</small>
+            <small>The shared OpenAI key is stored server-side by the site owner and is never sent to this browser. Personal browser keys are sent directly to the selected provider and held in tab memory only. AI results are not CST solver output.</small>
           </section>
           <div class="review-summary" id="review-summary"><span class="review-badge">READY</span><span>Upload an antenna image/file, or describe a design, then click Analyze.</span></div>
           <div id="review-image-preview" class="review-image-preview hidden"></div>

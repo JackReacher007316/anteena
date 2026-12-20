@@ -327,7 +327,7 @@ The capture shows the per-session consent checkbox unchecked, the optional dashb
 
 ### Browser/source-bridge setup
 
-The hosted site has no shared provider key. Set `OPENAI_API_KEY` or `ANTENNA_OPENAI_API_KEY` in the environment of the local bridge process before starting it, then restart the bridge. Do not place the key in website JavaScript, a URL, repository file, or chat. API model access, terms, quotas and costs are managed by the provider account.
+The general Anteena AI chat has no shared OpenAI key; set `OPENAI_API_KEY` or `ANTENNA_OPENAI_API_KEY` in the local bridge environment if needed. The Image Review Desk can use the shared OpenAI Cloudflare Worker when the owner deploys it, stores the key as a Worker secret, and configures its public endpoint in `dashboard/ai-config.js`. Never place a key in website JavaScript, a URL, repository file, or chat. See `cloudflare/OPENAI_SETUP.md`.
 
 Anteena AI only sends text (plus optional dashboard context) after explicit consent and submission. It does not upload images/files, run MATLAB, open CST or start a solver. For image review, use the separate Review Desk’s explicit image consent setting.
 
@@ -465,7 +465,7 @@ A random split can overstate generalization when nearby sweep rows leak into bot
 | MATLAB link | Local bridge and MATLAB on the same computer | No provider call; local network loopback exchange |
 | Local image training/classification | Runs through the local bridge; data/model remain on that machine | Not automatically sent to OpenAI |
 | Anteena AI | Text sent only after consent and pressing ASK | The configured provider receives recent chat; optional design snapshot only if separately selected |
-| Review Desk vision chat | Separate consent gate | Question/context and selected image can be sent to OpenAI after user submits |
+| Review Desk vision chat | Separate consent gate | Question/context and selected image can be sent to the configured OpenAI Worker after user submits; the key remains server-side |
 | Static site authentication | Firebase config is owner-configured public client config | Auth provider handles sign-in; this repo does not implement a design database |
 
 Never store secrets in the repository, browser code, public logs, URLs, or chat. Provider credentials are bearer credentials: protect them, revoke them if exposed, review provider usage and budget limits, and avoid sending sensitive files. Anteena AI’s prompt limits claims but cannot guarantee an AI answer is correct.
@@ -481,7 +481,7 @@ Never store secrets in the repository, browser code, public logs, URLs, or chat.
 | CST reports not connected | Run Windows MATLAB and licensed CST; open the project; verify COM/ActiveX access and `b.isConnected`; distinguish real COM from fallback/mock behavior. |
 | S11 export is empty | Run a real solver; confirm result tree has `S1,1`; check the selected frequency range and export path/units. |
 | Results look unusually smooth or fixed | Identify whether the plot is demo/template, formula output, imported CSV or a real CST result. Verify raw data and solver project. |
-| Anteena AI says not configured | Configure Firebase AI Logic or save a key in desktop Review Desk settings / launch a source bridge with `OPENAI_API_KEY` or `ANTENNA_OPENAI_API_KEY`; check provider access/quota. |
+| Image Review Desk AI says not configured | Deploy the shared Cloudflare Worker, set its `OPENAI_API_KEY` secret, and configure the public endpoint; alternatively use the local bridge or optional per-tab provider key. |
 | Provider returns quota/model error | Check provider account billing, selected model permissions and account limits; do not paste key into chat or issue report. |
 | Classifier is poor | Add diverse, correct labels; use independent test images; review class balance; retrain; never infer RF performance from image class. |
 | SmartScreen warning | Installer is unsigned per project notice. Verify official release/source and your organization’s policy before proceeding. |
