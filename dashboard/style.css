@@ -1621,6 +1621,38 @@ body {
   border-bottom-color: var(--win-border-hi);
   box-shadow: inset 1px 1px 3px rgba(0,0,0,0.8);
 }
+.gen-usage-guide {
+  margin: 8px 10px 0;
+  max-height: 42vh;
+  overflow: auto;
+  border: 1px solid var(--win-border-hi);
+  background: var(--win-dark);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+}
+.gen-usage-guide summary {
+  padding: 8px 10px;
+  color: var(--crt-trace-ml);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gen-usage-guide[open] summary { border-bottom: 1px solid var(--win-border-lo); }
+.gen-usage-guide figure { margin: 0; padding: 10px; }
+.gen-usage-guide img {
+  display: block;
+  width: min(100%, 1120px);
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--win-border-hi);
+  border-radius: 6px;
+}
+.gen-usage-guide figcaption {
+  max-width: 1120px;
+  margin: 7px auto 0;
+  color: var(--text-muted);
+  font-size: 9px;
+}
 .gen-quick-hint {
   font-family: var(--font-mono);
   font-size: 10px;
