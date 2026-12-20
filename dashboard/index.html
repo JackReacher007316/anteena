@@ -45,7 +45,7 @@
     <div class="menu-item" id="btn-open-matlab">MATLAB / CST</div>
     <div class="menu-item" id="btn-menu-encyclopedia">Encyclopedia</div>
     <div class="menu-item" id="btn-open-review">Image review</div>
-    <div class="menu-item" id="btn-open-ai-copilot">AI Copilot</div>
+    <div class="menu-item" id="btn-open-ai-copilot">Anteena AI</div>
     <a class="menu-item" id="btn-open-account" href="login.html">Account</a>
     <div class="menu-item" id="btn-install-app" role="button" tabindex="0">Install app</div>
     <a class="menu-item" id="btn-download-desktop" href="https://github.com/JackReacher007316/anteena/releases/latest/download/Anteena-Setup-1.1.0-x64.exe" target="_blank" rel="noopener">Desktop software</a>
@@ -1155,7 +1155,7 @@
       </header>
       <div class="review-intro">
         <strong>Upload an antenna design and click once to analyze it and generate graphs.</strong>
-        <span>Upload up to four related views together (for example, geometry plus CST field and result plots); the optional vision service compares all supported images. Geometry alone cannot establish RF performance. Reference curves are illustrative, while model suggestions and digitized chart traces must be checked against the original CST/VNA evidence.</span>
+        <span>Upload JPG/PNG and other browser-readable images, CST screenshots, CSV sweeps, or Touchstone .s1p/.s2p exports. Check AI consent before upload to automatically identify the antenna, analyze the results, render plot traces, and suggest tuning changes. Geometry alone cannot establish RF performance. Native .cst project files must be exported from CST first.</span>
       </div>
       <div class="review-grid">
         <div class="review-inputs">
@@ -1168,12 +1168,12 @@
             <input id="review-reference-type" type="text" maxlength="80" placeholder="Antenna type, e.g. inset-fed patch, custom array" aria-label="Antenna type for estimated reference graphs">
             <div class="review-reference-frequency"><label for="review-reference-frequency">Center frequency (GHz)</label><input id="review-reference-frequency" type="number" min="0.001" max="1000" step="any" placeholder="e.g. 2.45" aria-label="Reference center frequency in GHz"></div>
           </section>
-          <label class="review-label">Upload design image, Word document, or code</label>
+          <label class="review-label">Upload antenna image, CST result export, or design report</label>
           <label class="review-drop" id="review-drop" for="review-files">
             <span class="review-drop-icon">⇧</span><strong>Upload antenna design — click or drop here</strong>
-            <small>Images: PNG/JPG/WebP/GIF (up to 4 sent together to vision AI; 12 MB combined) · Word: DOCX · Code/text/data: .m .py .js .c .cpp .bas .vba .txt .md .csv</small>
+            <small>Images: browser-readable formats (up to 4 sent to AI; 12 MB combined) · CST sweeps: .csv .s1p .s2p · Reports: .docx .txt .md · Native .cst files need export</small>
           </label>
-          <input id="review-files" type="file" multiple accept="image/*,.docx,.doc,.txt,.md,.py,.m,.js,.ts,.c,.cpp,.h,.bas,.vba,.json,.html,.css,.csv" hidden />
+          <input id="review-files" type="file" multiple accept="image/*,.cst,.s1p,.s2p,.docx,.doc,.txt,.md,.py,.m,.js,.ts,.c,.cpp,.h,.bas,.vba,.json,.html,.css,.csv" hidden />
           <div id="review-file-list" class="review-file-list"><span class="review-empty">No files added yet.</span></div>
           <button class="tactile-btn review-run" id="review-run">⚡ ANALYZE DESIGN & GENERATE GRAPH</button>
         </div>
@@ -1198,10 +1198,10 @@
             <button class="tactile-btn" id="review-train-model" type="button" disabled>TRAIN MODEL ON THIS PC</button>
             <div id="review-trained-result" class="review-trained-result" aria-live="polite"></div>
           </section>
-          <section class="review-agent" aria-label="Antenna AI assistant">
-            <div class="review-agent-title">🤖 ANTENNA ASSISTANT · REAL VISION AI OPTIONAL</div>
+          <section class="review-agent" aria-label="Anteena AI antenna review">
+            <div class="review-agent-title">🤖 ANTEENA AI · ANTENNA REVIEW</div>
             <div id="review-real-ai-status" class="review-empty">Firebase AI Logic is not configured yet. Add the public Firebase Web config and App Check site key in ai-config.js; browser-key and local-bridge fallback remain available.</div>
-            <button class="tactile-btn" id="review-vision-scan" type="button">🔎 SCAN SELECTED IMAGES WITH VISION AI</button>
+            <button class="tactile-btn" id="review-vision-scan" type="button">🔎 ANALYZE UPLOADS WITH AI</button>
             <details class="review-browser-key">
               <summary>Using a phone/browser without the PC bridge?</summary>
               <p>Once configured, Firebase AI Logic provides Gemini access without a visitor-supplied Gemini key. For fallback testing, choose OpenAI or Gemini and enter your own key; it stays in this tab's memory and goes directly to that provider. Do not use on a shared device; provider charges and terms apply.</p>
@@ -1212,7 +1212,7 @@
               <div class="desktop-ai-key-row"><input id="desktop-openai-key" type="password" autocomplete="new-password" placeholder="Paste your API key here; never into chat"><button class="tactile-btn" id="desktop-save-ai-key" type="button">SAVE KEY</button><button class="tactile-btn" id="desktop-clear-ai-key" type="button">REMOVE</button></div>
               <small id="desktop-ai-key-status">The key stays on this PC and is sent only to the local bridge for model calls.</small>
             </div>
-            <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> I agree to send up to four images and review context through the selected AI route when I press SCAN or ASK. If Firebase AI Logic is configured, the prompt goes from this browser to Google Gemini through Firebase; otherwise it uses my own key or the local bridge. Charges or quota limits may apply.</label>
+            <label class="review-ai-consent"><input id="review-real-ai-consent" type="checkbox"> I agree to send up to four images plus extracted report text and sweep data to the selected AI route when I upload files, click ANALYZE, or ASK. If Firebase AI Logic is configured, data goes from this browser to Google Gemini through Firebase; otherwise it uses my own key or the local bridge. Charges or quota limits may apply.</label>
             <div class="review-chat-log" id="review-chat-log" aria-live="polite"><div class="review-chat-message agent">Unconfigured/offline mode uses only rule-based review notes. Enable hosted vision AI above to request an actual model response.</div></div>
             <label class="review-label" for="review-chat-input">Ask about your design</label>
             <div class="review-chat-compose"><input id="review-chat-input" type="text" placeholder="Ask about the uploaded antenna or CST view…" autocomplete="off"><button class="tactile-btn" id="review-chat-send" type="button">ASK</button></div>
@@ -1226,11 +1226,11 @@
   <div class="modal-overlay hidden" id="ai-copilot-modal" role="dialog" aria-modal="true" aria-labelledby="ai-copilot-title">
     <section class="ai-copilot-window">
       <header class="notepad-titlebar">
-        <div class="notepad-title" id="ai-copilot-title">🤖 ANTEENA ENGINEERING COPILOT</div>
+        <div class="notepad-title" id="ai-copilot-title">🤖 ANTEENA AI · ENGINEERING ASSISTANT</div>
         <button class="os-btn-close" id="ai-copilot-close" aria-label="Close">✕</button>
       </header>
       <div class="ai-copilot-body">
-        <p class="ai-copilot-intro">Ask antenna, RF, MATLAB, or CST questions. When configured, Firebase AI Logic sends your prompt to Gemini; otherwise the local bridge can be used. This is separate from the private assistant session you're chatting with now. Charges or quota limits may apply.</p>
+        <p class="ai-copilot-intro">Ask Anteena AI about antennas, RF, MATLAB, or CST. When configured, Firebase AI Logic sends your prompt to Gemini; otherwise the local bridge can be used. Charges or quota limits may apply.</p>
         <div class="ai-copilot-toolbar">
           <div id="ai-copilot-status" role="status">Checking local AI configuration…</div>
           <button class="tactile-btn" id="ai-copilot-key-settings" type="button">OPEN KEY SETTINGS</button>
@@ -1238,7 +1238,7 @@
         <label class="ai-copilot-consent"><input type="checkbox" id="ai-copilot-consent"> I agree to send my question and recent chat messages to Firebase AI Logic/Gemini when configured, or otherwise to the local bridge, when I press ASK. No images or files are sent by this copilot.</label>
         <label class="ai-copilot-context"><input type="checkbox" id="ai-copilot-include-context"> Include current antenna, parameters, selected model, and dashboard-calculated values (not CST measurements).</label>
         <div class="ai-copilot-log" id="ai-copilot-log" role="log" aria-live="polite" aria-relevant="additions">
-          <div class="ai-copilot-message assistant">Hi! Ask me for help understanding antenna concepts, planning a MATLAB/CST workflow, or troubleshooting a setup. Verify any design result with your licensed solver or measurements.</div>
+          <div class="ai-copilot-message assistant">Hi! I'm Anteena AI. Ask me about antenna concepts, MATLAB/CST workflows, or troubleshooting. Verify any design result with your licensed solver or measurements.</div>
         </div>
         <form class="ai-copilot-compose" id="ai-copilot-form">
           <label class="sr-only" for="ai-copilot-input">Your engineering question</label>
@@ -1268,6 +1268,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" defer></script>
 <script src="reference_curves.js"></script>
+<script src="touchstone.js"></script>
 <script src="ai-config.js"></script>
 <script src="firebase-ai.bundle.js"></script>
 <script src="app.js"></script>
